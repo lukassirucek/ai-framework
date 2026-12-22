@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Persist retrieved online content to knowledge/<slug>.md and index it in KNOWLEDGE.md (RULES.md section B).
+"""Persist retrieved online content to knowledge/<slug>.md and index it in KNOWLEDGE.md (rules/knowledge-cache.md).
 
 The entry holds a short summary AND the full retrieved text verbatim (`rules/knowledge-cache.md`). The summary never replaces the text.
 

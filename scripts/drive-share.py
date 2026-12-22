@@ -16,7 +16,7 @@ Usage:   python3 scripts/drive-share.py <publish|list|check> [options]
   list           files in the share folder, with the source and date of their last publish
   check FILE ... show what would be removed (internal blocks) and any TODO lines, write nothing
 Example: python3 scripts/drive-share.py publish docs/strategy.md          # dry run
-         python3 scripts/drive-share.py publish docs/strategy.md --go     # after Lukas's OK (F3)
+         python3 scripts/drive-share.py publish docs/strategy.md --go     # after Lukas's OK (rules/repos-and-releases.md)
 Inputs/outputs: drive_path and drive_share_dir (default "share") from project.json.
 Side effects: with --go writes into the Drive mirror (= uploads to Drive) and appends status/SHARED.md.
 """

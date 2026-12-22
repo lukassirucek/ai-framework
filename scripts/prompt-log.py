@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prompt history logger (RULES.md section C). 
+"""Prompt history logger (rules/prompt-history.md). 
 
 Files: history/prompts-<who>-YYYYMMWW.md  (YYYYMM = year+month of the week's Monday, WW = ISO week).
 
@@ -47,7 +47,7 @@ SECRET = re.compile(r"(sk-[A-Za-z0-9_\-]{16,}|AIza[0-9A-Za-z_\-]{30,}|gh[pousr]_
                     r"|\b(?:\d[ -]?){13,19}\b)")                                         # card-like digit runs
 ENTRY = re.compile(r"(?m)^### (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) ([+-]\d{2}:\d{2})$")
 REMINDER = ("RULES.md applies: check SCRIPTS.md before writing any script; check KNOWLEDGE.md before any web search "
-            "and persist new findings in knowledge/; nothing leaves the machine without the owner's OK (F3); when the turn ends run: "
+            "and persist new findings in knowledge/; nothing leaves the machine without the owner's OK (rules/repos-and-releases.md); when the turn ends run: "
             "python3 scripts/prompt-log.py summarize --who user --prompt '<the user prompt>' --summary '<max 2 lines>' --model '<your exact model id>' "
             "(every history entry must name the LLM and version, `rules/prompt-history.md`)")
 UNKNOWN_MODEL = "unknown"

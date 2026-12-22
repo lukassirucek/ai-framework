@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QA delete guard (RULES.md section F10): the qa-tester agent deletes files only inside .tmp/qa/.
+"""QA delete guard (rules/qa-gate.md): the qa-tester agent deletes files only inside .tmp/qa/.
 
 Claude Code PreToolUse check for Bash, called by `release-gate.py hook` for every Bash command. It acts only when the hook data names
 the agent qa-tester (as a subagent or as `claude --agent qa-tester`); everyone else is untouched.

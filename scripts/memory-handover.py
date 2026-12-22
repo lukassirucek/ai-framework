@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Memory handover between tools (Claude Code <-> Gemini CLI / Antigravity). RULES.md section E.
+"""Memory handover between tools (Claude Code <-> Gemini CLI / Antigravity). rules/memory-handover.md.
 
 usage:
   memory-handover.py write --from FROM --to TO --summary TEXT [--decision T]... [--wip T]... [--blocker T]...

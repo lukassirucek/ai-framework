@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release gate (RULES.md section F4, F9): no production deploy without a qa-tester PASS on that exact commit.
+"""Release gate (rules/qa-gate.md): no production deploy without a qa-tester PASS on that exact commit.
 
 Components and how each is deployed: scripts/data/release-components.json (each component is its own git repo in code/).
 A PASS is bound to the component's commit; the working tree must be clean. Records: releases/gate/<component>-<commit12>.<run|verdict>.json.

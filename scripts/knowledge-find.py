@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Look up persisted knowledge before searching online (RULES.md section B1).
+"""Look up persisted knowledge before searching online (rules/knowledge-cache.md).
 
 usage: knowledge-find.py TERM [TERM ...]      case-insensitive; matches index lines first, then file contents
 output: one line per hit: [fresh|STALE] knowledge/<file>.md — title — summary ; exit 1 if nothing found

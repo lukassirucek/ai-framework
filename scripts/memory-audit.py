@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find Claude/Gemini/Antigravity memory stored OUTSIDE the project and optionally import it (RULES.md section E).
+"""Find Claude/Gemini/Antigravity memory stored OUTSIDE the project and optionally import it (rules/memory-handover.md).
 
 usage: memory-audit.py [--import]
   Checks (HOME can be overridden with the HOME env var):
