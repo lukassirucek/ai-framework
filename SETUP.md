@@ -2,7 +2,7 @@
 
 Run when `scripts/status-email.py check` prints `SETUP PENDING` (SessionStart hook) or on `/setup`. Ask with the choice dialog (AskUserQuestion); free text only for the address. A brand-new project copied from another folder runs `INIT.md` first.
 
-## 1. Status emails (RULES §G)
+## 1. Status emails (`rules/status-email.md`)
 Status emails go to a personal assistant that runs in another Claude project. They describe the project's internal information and unreleased work, so the address is confirmed twice.
 
 1. **Ask:** "Send status emails after work sessions?" Options: yes / no.
@@ -17,7 +17,8 @@ Status emails go to a personal assistant that runs in another Claude project. Th
 
 ## 2. Machine and accounts (once)
 - `claude` on PATH; `agy` / `gemini` if used.
-- Root repo: `git init -b main`, remote from `project.json` (`root_remote`), git author set. First commit and push only when Lukas asks.
+- Root repo: `git init -b main`, remote from `project.json` (`root_remote`, a private repo), git author set. First commit and push only when Lukas asks. In the framework's own folder the remotes are `private` (working copy) and `framework` (public): run `python3 scripts/framework-public.py install --go` once (outside the sandbox) to add the pre-push guard.
+- Rules engine: already installed in the framework. Check it with `python3 plugins/rules-standard/engine/rules.py lint` and `python3 plugins/rules-standard/engine/rules.py test`; `git config core.hooksPath` must print `.githooks` (the plugin's pre-commit lint). If it does not: `python3 plugins/rules-standard/engine/rules.py install init --dry-run`, then without `--dry-run`.
 - Site repos cloned into `code/` (`code/README.md`) when work on a site starts.
 - Google Drive for desktop syncing the project folder (`project.json` → `drive_path`).
 - Connectors in Claude: Google Drive, Docs, Gmail (status email), Calendar if needed.

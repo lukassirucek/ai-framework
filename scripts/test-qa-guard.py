@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for scripts/qa-guard.py (RULES F10). Command strings are only parsed; nothing is run or deleted.
+"""Tests for scripts/qa-guard.py (`rules/qa-gate.md`). Command strings are only parsed; nothing is run or deleted.
 
 usage: python3 scripts/test-qa-guard.py     exit 0 = all passed, 1 = failures printed
 """

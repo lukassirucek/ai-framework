@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Path guard (AGENTS.md invariant 7, RULES.md D7): every file written while working on this project stays inside the project.
+"""Path guard (AGENTS.md invariant 7, `rules/working-habits.md`): every file written while working on this project stays inside the project.
 
 Claude Code PreToolUse hook for Write, Edit, MultiEdit and NotebookEdit (wired in .claude/settings.json). Blocks (exit 2):
   - any path outside the project root (home folder, /tmp, other projects), symlinks resolved;

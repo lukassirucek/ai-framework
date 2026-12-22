@@ -1,6 +1,6 @@
 # Rules System: design (proposal, not yet approved)
 
-Status: APPROVED by the user 2026-12-16 (voice). Next: implementation plan. Source: review of the "Rules Standard v1.0" package (01 standard, 02 spec, 03 migration) plus the user's goal. Marked **[call]** = my decision, change if wrong.
+Status: APPROVED by the user 2026-12-16 (voice). Built as `plugins/rules-standard/` v1.0.0 (phases 1–6); phase 7 (pilot on this framework) done 2026-12-22, see `docs/decisions.md`. Source: review of the "Rules Standard v1.0" package (01 standard, 02 spec, 03 migration) plus the user's goal. Marked **[call]** = my decision, change if wrong.
 
 ## 1. Intent
 A reusable system that manages AI-agent rules so they are cheaper in tokens, faster to follow, clearer, and enforced by machines instead of by the agent's memory. Project-agnostic. Works with Claude Code, Gemini CLI, Antigravity, and Claude desktop/cloud chat.

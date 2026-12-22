@@ -3,7 +3,7 @@
 .idea/
 .vscode/
 
-# Site repos: each folder in code/ is its own git repo (RULES F1)
+# Site repos: each folder in code/ is its own git repo (`rules/repos-and-releases.md`)
 /code/*
 !/code/README.md
 
@@ -26,6 +26,8 @@ node_modules/
 
 # Project-local scratch (all tools stay inside the project folder)
 /.tmp/
+# rules plugin per-session scratch (hook state, hook errors)
+/rules/_system/state/
 
 # Private words for scripts/framework-public.py (never committed)
 project.local.json

@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Regenerate .agents/rules/00-RULES.md (Antigravity always-on rule) from RULES.md.
-# usage: scripts/sync-agent-rules.sh        (run after every change to RULES.md)
-# output: .agents/rules/00-RULES.md = 2 header lines + RULES.md verbatim; scripts/check-rules.sh verifies it.
+# Regenerate the rule mirrors (.agents/rules/00-RULES.md and the other tools' copies) and rules/_system/REGISTRY.md.
+# usage: scripts/sync-agent-rules.sh   (rules.py add/edit/retire... already sync on every change; this is for manual repair)
+# Thin wrapper around the rules engine: python3 plugins/rules-standard/engine/rules.py sync
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
-mkdir -p .agents/rules
-{ echo "<!-- Generated from RULES.md by scripts/sync-agent-rules.sh. Do not edit. -->"; echo; cat RULES.md; } > .agents/rules/00-RULES.md
-echo "wrote .agents/rules/00-RULES.md"
+exec python3 plugins/rules-standard/engine/rules.py sync "$@"

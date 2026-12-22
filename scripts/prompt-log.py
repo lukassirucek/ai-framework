@@ -13,7 +13,7 @@ Subcommands:
   exchange   --to AGENT --from SENDER --prompt TEXT|@file [--response TEXT|@file] [--time ...]
              [--model ID (model that produced the response)] [--from-model ID (sender's model)]
              log an agent communication in full: the recipient's file gets prompt + full response,
-             the sender's file gets the prompt and a pointer (RULES.md C8). Senders: user, claude, gemini, codex, <agent-slug>.
+             the sender's file gets the prompt and a pointer (`rules/prompt-history.md`). Senders: user, claude, gemini, codex, <agent-slug>.
   show       ... [--full]   print complete entries instead of shortened ones
   hook       Claude Code UserPromptSubmit hook: reads JSON on stdin, logs the prompt as user,
              prints a short rules reminder (added to the model context). Never fails the prompt.
@@ -21,7 +21,7 @@ Subcommands:
              prompts, full responses and agent-to-agent messages automatically. Never fails.
   backfill-model  insert '**Model:** not recorded' into entries written before the model rule.
 
-Every entry carries a **Model:** line (RULES.md C9): the LLM name and version that produced the response
+Every entry carries a **Model:** line (`rules/prompt-history.md`): the LLM name and version that produced the response
 (for user prompts: the model that answered). Resolution order: --model, env PROMPT_LOG_MODEL, hook data,
 Claude Code transcript, .claude/settings.json, else 'unknown'.
 """
@@ -49,7 +49,7 @@ ENTRY = re.compile(r"(?m)^### (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) ([+-]\d{2}:\d{2}
 REMINDER = ("RULES.md applies: check SCRIPTS.md before writing any script; check KNOWLEDGE.md before any web search "
             "and persist new findings in knowledge/; nothing leaves the machine without the owner's OK (F3); when the turn ends run: "
             "python3 scripts/prompt-log.py summarize --who user --prompt '<the user prompt>' --summary '<max 2 lines>' --model '<your exact model id>' "
-            "(every history entry must name the LLM and version, RULES C9)")
+            "(every history entry must name the LLM and version, `rules/prompt-history.md`)")
 UNKNOWN_MODEL = "unknown"
 NOT_RECORDED = "not recorded"
 
@@ -341,7 +341,7 @@ def main():
         text = sys.stdin.read() if args.prompt == "-" else args.prompt
         print(add(args.who, text, args.frm, args.summary, args.time, model=args.model))
     elif args.cmd == "summarize":
-        summarize(args.who, args.summary, args.date, args.model, args.prompt)
+        summarize(args.who, args.summary, args.date, args.model, read_arg(args.prompt) if args.prompt else None)
     elif args.cmd == "show":
         show(args.who, args.date, args.since, args.until, args.full)
     elif args.cmd == "exchange":

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Persist retrieved online content to knowledge/<slug>.md and index it in KNOWLEDGE.md (RULES.md section B).
 
-The entry holds a short summary AND the full retrieved text verbatim (RULES.md B7). The summary never replaces the text.
+The entry holds a short summary AND the full retrieved text verbatim (`rules/knowledge-cache.md`). The summary never replaces the text.
 
 usage: knowledge-add.py --title T --query Q --source URL [--source URL ...] --summary "1-2 lines"
                         [--tags a,b] [--ttl-days 30] [--slug s] [--update] [--content-file F] [--allow-short]

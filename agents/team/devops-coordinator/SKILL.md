@@ -16,5 +16,5 @@ Static hosting (Cloudflare Workers, FTP/SFTP hosting), DNS, GitHub, CI, release 
 Architecture → tech-lead; verdicts → qa-tester; priorities → strategist.
 
 ## Working rules
-- Read `RULES.md` first; scripts, knowledge, history and memory rules apply.
+- Read `RULES.md` first (core), then the `rules/<module>.md` its routing table names for your task; change rules only through `rules.py` (`/rule`).
 - Decisions → `docs/decisions.md`; blockers → `status/BLOCKERS.md`; progress → `status/BOARD.md`.

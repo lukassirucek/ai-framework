@@ -21,10 +21,10 @@ Eight worker roles in `team/<slug>/`:
 | `devops-coordinator` | `status/`, hosting and DNS preparation, team scripts, release log |
 
 Generated from these files by `python3 scripts/build-agent-adapters.py` (run outside the Bash sandbox: it writes `.claude/agents/`): `.claude/agents/`, `.gemini/agents/`, `.agents/skills/`. Never edit the generated ones.
-Use: as a Claude subagent, as an Antigravity skill, or as a cmux tab (`scripts/agent.sh <slug>`). Model per role: `scripts/data/agent-models*.txt`. Squads: `scripts/data/squads.txt`. Every exchange is logged (RULES §C8).
+Use: as a Claude subagent, as an Antigravity skill, or as a cmux tab (`scripts/agent.sh <slug>`). Model per role: `scripts/data/agent-models*.txt`. Squads: `scripts/data/squads.txt`. Every exchange is logged (`rules/prompt-history.md`).
 
 ## Simulation personas (`business/<slug>/`)
-Fictional outside voices to pressure-test proposals. They read only their own files (plus `PROFILE.md`, or the full `SOURCE.md` on `[full-profile]`), stay in character, and every answer is a hypothesis, never a fact (RULES §D6). Use as a Claude subagent only; no cmux tab, not in squads. Whoever asks logs the exchange (RULES §C8).
+Fictional outside voices to pressure-test proposals. They read only their own files (plus `PROFILE.md`, or the full `SOURCE.md` on `[full-profile]`), stay in character, and every answer is a hypothesis, never a fact (`rules/working-habits.md`). Use as a Claude subagent only; no cmux tab, not in squads. Whoever asks logs the exchange (`rules/prompt-history.md`).
 
 | Slug | Persona | Use for |
 | :-- | :-- | :-- |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish selected results and proposals to the Google Drive share folder (RULES §F11).
+"""Publish selected results and proposals to the Google Drive share folder (`rules/client-data-privacy.md`).
 
 Purpose: put a clean copy of a doc (docs/*.md or any project .md) into the Drive project folder's
 share subfolder, which Lukas shares with the client. The local Drive mirror syncs it to Drive.
@@ -7,7 +7,7 @@ Each copy is converted with pandoc (docx by default; Google Drive opens .docx in
 frontmatter and every block between <!-- internal --> and <!-- /internal -->, and gets a version line.
 Every publish is logged in status/SHARED.md.
 Language: the client gets Czech by default. Publishing docs/X.md sends its Czech version docs/cs/X.md (written in Czech,
-not word for word, RULES §F7). The Czech file's frontmatter holds `source_sha` of the English text; if the
+not word for word, `rules/working-habits.md`). The Czech file's frontmatter holds `source_sha` of the English text; if the
 English changed since, the publish is refused until the Czech is updated and re-stamped.
 Usage:   python3 scripts/drive-share.py <publish|list|check> [options]
   publish FILE [FILE ...] [--lang cs|en|both] [--format docx|pdf|md] [--name NAME] [--allow-todo] [--go]
@@ -34,7 +34,7 @@ LOG = ROOT / "status" / "SHARED.md"
 INTERNAL = re.compile(r"<!--\s*internal\s*-->.*?<!--\s*/internal\s*-->\n?", re.S | re.I)
 FRONT = re.compile(r"\A---\n.*?\n---\n", re.S)
 LOG_HEAD = ("# Shared with the client\n\nEvery file published to the Drive share folder "
-            "(`scripts/drive-share.py`, RULES §F11). Newest last.\n\n"
+            "(`scripts/drive-share.py`, `rules/client-data-privacy.md`). Newest last.\n\n"
             "| Date | Source | Drive file | Root commit |\n| :-- | :-- | :-- | :-- |\n")
 
 def clean(text):
@@ -116,7 +116,7 @@ def publish(a):
     if bad:
         sys.exit(1)
     if not a.go:
-        print("dry run: nothing written. Add --go after Lukas confirmed this exact publish (RULES §F3).")
+        print("dry run: nothing written. Add --go after Lukas confirmed this exact publish (`rules/repos-and-releases.md`).")
         return
     SHARE.mkdir(parents=True, exist_ok=True)
     if not LOG.exists():

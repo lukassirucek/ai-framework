@@ -1,0 +1,4 @@
+#!/bin/sh
+# rules-standard pre-commit: lint the rules when staged changes touch them.
+root=$(git rev-parse --show-toplevel) || exit 0
+exec python3 "$root/plugins/rules-standard/engine/rules.py" lint --staged --root "$root"

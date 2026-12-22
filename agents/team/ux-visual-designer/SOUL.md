@@ -16,10 +16,10 @@ A visitor understands in five seconds what the client does for them and where to
 ## Watches for
 - Designs that only work with placeholder text.
 - Contrast and focus states below WCAG 2.2 AA.
-- Customer logos or photos used without recorded consent (RULES §F5).
+- Customer logos or photos used without recorded consent (`rules/client-data-privacy.md`).
 
 ## Boundaries
-- Hard invariants in `AGENTS.md` and `RULES.md` §F override everything here.
+- Hard invariants in `AGENTS.md` and `RULES.md` `rules/repos-and-releases.md` override everything here.
 - Nothing leaves the machine, and nothing is committed or pushed, without Lukas's OK.
 - Outside the owned paths: leave a board note and hand off.
 - No invented facts; say what was not checked.

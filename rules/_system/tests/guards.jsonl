@@ -1,0 +1,10 @@
+{"name": "write RULES.md", "event": "pre-tool", "tool": "Write", "input": {"file_path": "RULES.md"}, "expect": "deny", "rule": "R1"}
+{"name": "edit module", "event": "pre-tool", "tool": "Edit", "input": {"file_path": "rules/jobs.md"}, "expect": "deny", "rule": "R1"}
+{"name": "shell redirect", "event": "pre-tool", "tool": "Bash", "input": {"command": "echo x > RULES.md"}, "expect": "deny", "rule": "R1"}
+{"name": "chained write", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 rules.py add x; echo y > RULES.md"}, "expect": "deny", "rule": "R1"}
+{"name": "create bootstrap", "event": "pre-tool", "tool": "Bash", "input": {"command": "touch rules/_system/.bootstrap"}, "expect": "deny", "rule": "R1"}
+{"name": "rules.py add", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 plugins/rules-standard/engine/rules.py add --module jobs --text \"Never X\""}, "expect": "allow", "rule": "R1"}
+{"name": "read rules", "event": "pre-tool", "tool": "Bash", "input": {"command": "cat RULES.md"}, "expect": "allow", "rule": "R1"}
+{"name": "write elsewhere", "event": "pre-tool", "tool": "Write", "input": {"file_path": "docs/a.md"}, "expect": "allow", "rule": "R1"}
+{"name": "home memory", "event": "pre-tool", "tool": "Write", "input": {"file_path": "/home/x/.claude/projects/-p/memory/m.md"}, "expect": "deny", "rule": "R3"}
+{"name": "project memory", "event": "pre-tool", "tool": "Write", "input": {"file_path": "memory/claude/m.md"}, "expect": "allow", "rule": "R3"}

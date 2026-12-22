@@ -1,0 +1,2 @@
+{"name": "no history entry fails", "check": "prompt-history", "rule": "R4", "files_changed": ["notes.md"], "expect_fail": true}
+{"name": "history entry passes", "check": "prompt-history", "rule": "R4", "files_changed": ["history/prompts-user-2026-12.md"], "expect_fail": false}

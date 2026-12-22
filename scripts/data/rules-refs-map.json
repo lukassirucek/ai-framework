@@ -1,0 +1,21 @@
+{
+  "_comment": "Classic RULES.md section (letter or letter+number) -> rules-standard module. Used by scripts/rules-refs-migrate.py.",
+  "A": "rules/scripts-registry.md",
+  "B": "rules/knowledge-cache.md",
+  "C": "rules/prompt-history.md",
+  "D": "rules/working-habits.md",
+  "E": "rules/memory-handover.md",
+  "F": "rules/repos-and-releases.md",
+  "F1": "rules/repos-and-releases.md",
+  "F2": "rules/repos-and-releases.md",
+  "F3": "rules/repos-and-releases.md",
+  "F4": "rules/qa-gate.md",
+  "F5": "rules/client-data-privacy.md",
+  "F6": "rules/client-data-privacy.md",
+  "F7": "rules/working-habits.md",
+  "F8": "rules/client-data-privacy.md",
+  "F9": "rules/qa-gate.md",
+  "F10": "rules/qa-gate.md",
+  "F11": "rules/client-data-privacy.md",
+  "G": "rules/status-email.md"
+}

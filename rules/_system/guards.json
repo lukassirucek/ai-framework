@@ -1,0 +1,80 @@
+{
+  "guards": [
+    {
+      "critical": true,
+      "decision": "deny",
+      "id": "protected-rules",
+      "match": {
+        "canon": [
+          "write",
+          "edit"
+        ],
+        "path": [
+          "RULES.md",
+          "rules/*",
+          "CLAUDE.md",
+          ".gemini/settings.json",
+          ".agents/*",
+          ".claude/settings.json",
+          ".claude/settings.local.json",
+          ".githooks/*",
+          "history/prompts-user-*",
+          "rules/_system/.bootstrap"
+        ]
+      },
+      "message": "R1: rules files change only through rules.py (add, edit, merge, move, retire, promote, demote).",
+      "rule": "R1"
+    },
+    {
+      "allow_if": {
+        "command_regex": "python3 (\\\"[^\\\"$`\\\\]*rules\\.py\\\"|[^\\s\\\"'();&|<>$`\\\\]*rules\\.py) (add|edit|merge|move|retire|promote|demote|violation|review|sync|install|lint|find|test)( ([^;&|<>$`\\n'\\\"]|'[^'\\n]*'|\\\"[^\\\"$`\\\\\\n]*\\\")*)?"
+      },
+      "critical": true,
+      "decision": "deny",
+      "id": "protected-rules-shell",
+      "match": {
+        "canon": "shell",
+        "command": "(?is)^(?=.*(RULES\\.md|(?<![\\w.-])rules(?![\\w.-])|CLAUDE\\.md|\\.gemini/settings\\.json|\\.agents\\b|\\.claude/settings(\\.local)?\\.json|\\.githooks\\b|history/prompts-user|core\\.hooksPath))(?=.*(>|\\btee\\b|\\bsed\\b|\\bperl\\b|\\bpython3?\\b|\\bnode\\b|\\bruby\\b|\\b(mv|cp|rm|rmdir|truncate|dd|ln|install|touch|chmod|chown|patch|ed|ex)\\b|\\bgit +(checkout|restore|reset|clean|stash|config)\\b))"
+      },
+      "message": "R1: rules files change only through rules.py (add, edit, merge, move, retire, promote, demote).",
+      "rule": "R1"
+    },
+    {
+      "allow_if": {
+        "command_regex": "python3 (\\\"[^\\\"$`\\\\]*rules\\.py\\\"|[^\\s\\\"'();&|<>$`\\\\]*rules\\.py) (add|edit|merge|move|retire|promote|demote|violation|review|sync|install|lint|find|test)( ([^;&|<>$`\\n'\\\"]|'[^'\\n]*'|\\\"[^\\\"$`\\\\\\n]*\\\")*)?"
+      },
+      "critical": true,
+      "decision": "deny",
+      "id": "protected-rules-bootstrap",
+      "match": {
+        "canon": "shell",
+        "command": "\\.bootstrap"
+      },
+      "message": "R1: rules files change only through rules.py (add, edit, merge, move, retire, promote, demote).",
+      "rule": "R1"
+    },
+    {
+      "ask": [
+        "Bash(git commit *)",
+        "Bash(git push *)"
+      ],
+      "id": "git-commit",
+      "rule": "R2",
+      "type": "permission"
+    },
+    {
+      "decision": "deny",
+      "id": "memory-home",
+      "match": {
+        "canon": [
+          "write",
+          "edit"
+        ],
+        "path": "*/.claude/projects/*/memory/*"
+      },
+      "message": "R3: write memory inside the project.",
+      "rule": "R3"
+    }
+  ],
+  "version": 1
+}

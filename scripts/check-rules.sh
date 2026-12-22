@@ -25,18 +25,16 @@ grep -q '@memory/HANDOVER.md' CLAUDE.md || bad "CLAUDE.md does not import memory
 grep -q '@memory/HANDOVER.md' GEMINI.md || bad "GEMINI.md does not import memory/HANDOVER.md"
 grep -q 'RULES.md' .gemini/settings.json || bad ".gemini/settings.json does not load RULES.md"
 grep -q 'prompt-log.py.* hook"' .claude/settings.json || bad ".claude/settings.json missing prompt-log hook"
-grep -q 'hook-agent' .claude/settings.json || bad ".claude/settings.json missing the agent logging hook (RULES C8)"
-grep -q 'B6 Whole text' RULES.md || bad "RULES.md missing rule B6 (store fetched pages in full)"
+grep -q 'hook-agent' .claude/settings.json || bad ".claude/settings.json missing the agent logging hook (`rules/prompt-history.md`)"
+[[ -f rules/knowledge-cache.md ]] || bad "rules/knowledge-cache.md missing (rules.py install pack knowledge-cache)"
 grep -q 'webfetch-save.py' .claude/settings.json || bad ".claude/settings.json missing WebFetch save hook"
 grep -q 'autoMemoryDirectory' .claude/settings.json || bad ".claude/settings.json missing autoMemoryDirectory"
-grep -q 'G. Status email' RULES.md || bad "RULES.md missing section G (status email)"
+[[ -f rules/status-email.md ]] || bad "rules/status-email.md missing (rules.py install pack status-email)"
 grep -q 'status-email.py' .claude/settings.json || bad ".claude/settings.json missing status-email SessionStart check"
 [[ -f context/status-email.md ]] || echo "WARN: context/status-email.md missing: run SETUP.md"
-# mirror for Antigravity
-mkdir -p .tmp; RTMP="$(mktemp .tmp/rules.XXXXXX)"
-[[ -f .agents/rules/00-RULES.md ]] && tail -n +3 .agents/rules/00-RULES.md >"$RTMP" && cmp -s "$RTMP" RULES.md || bad ".agents/rules/00-RULES.md out of date (run scripts/sync-agent-rules.sh)"
-rm -f "$RTMP"
-[[ $(wc -c < RULES.md) -le 12000 ]] || bad "RULES.md over 12,000 chars (Antigravity limit)"
+# rules engine (plugins/rules-standard): grammar, budgets, guards, mirrors incl. .agents/rules/00-RULES.md
+python3 plugins/rules-standard/engine/rules.py lint >/dev/null 2>&1 || bad "rules.py lint fails (run: python3 plugins/rules-standard/engine/rules.py lint)"
+python3 plugins/rules-standard/engine/rules.py test >/dev/null 2>&1 || bad "rules.py test fails (guard or check tests)"
 [[ $(wc -c < AGENTS.md) -le 12000 ]] || bad "AGENTS.md over 12,000 chars"
 # memory
 for f in memory/HANDOVER.md memory/claude/MEMORY.md memory/gemini/MEMORY.md memory/shared/MEMORY.md; do [[ -f $f ]] || bad "missing $f"; done
@@ -45,9 +43,9 @@ for d in memory/claude memory/gemini memory/shared; do
 done
 python3 scripts/memory-audit.py >/dev/null 2>&1 || echo "WARN: memory-audit reports findings (run: python3 scripts/memory-audit.py)"
 # site repos and project layout
-grep -q '^/code/\*' .gitignore || bad ".gitignore does not ignore code/* (RULES F1)"
+grep -q '^/code/\*' .gitignore || bad ".gitignore does not ignore code/* (`rules/repos-and-releases.md`)"
 grep -q '^_to_delete/' .gitignore || bad ".gitignore does not ignore _to_delete/"
-[[ -z $(git ls-files code 2>/dev/null | grep -v '^code/README.md$') ]] || bad "code files are tracked in the root repo (RULES F1)"
+[[ -z $(git ls-files code 2>/dev/null | grep -v '^code/README.md$') ]] || bad "code files are tracked in the root repo (`rules/repos-and-releases.md`)"
 for f in docs/decisions.md status/BOARD.md status/BLOCKERS.md code/README.md context/SOURCES.md context/research/README.md INIT.md; do [[ -f $f ]] || bad "missing $f"; done
 # optional: agent team and release gate (projects with an agent team)
 if [[ -d agents/team ]]; then
@@ -62,7 +60,7 @@ if [[ -d agents/team ]]; then
   grep -q 'TEAM-STARTUP.md' CLAUDE.md || bad "CLAUDE.md does not point to agents/TEAM-STARTUP.md"
 fi
 if [[ -f scripts/release-gate.py ]]; then
-  python3 -c "import json,sys; d=json.load(open('.claude/settings.json')); h=d['hooks'].get('PreToolUse',[]); sys.exit(0 if any('release-gate.py' in x.get('command','') for e in h for x in e.get('hooks',[])) else 1)" || bad ".claude/settings.json missing the PreToolUse release gate hook (RULES F4)"
+  python3 -c "import json,sys; d=json.load(open('.claude/settings.json')); h=d['hooks'].get('PreToolUse',[]); sys.exit(0 if any('release-gate.py' in x.get('command','') for e in h for x in e.get('hooks',[])) else 1)" || bad ".claude/settings.json missing the PreToolUse release gate hook (`rules/qa-gate.md`)"
   for f in releases/README.md releases/RELEASE-LOG.md scripts/data/release-components.json scripts/data/release-checks.json; do [[ -f $f ]] || bad "missing $f"; done
   python3 scripts/test-release-gate.py >/dev/null 2>&1 || bad "scripts/test-release-gate.py fails"
   python3 scripts/test-qa-guard.py >/dev/null 2>&1 || bad "scripts/test-qa-guard.py fails"

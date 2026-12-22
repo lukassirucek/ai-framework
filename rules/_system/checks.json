@@ -1,0 +1,13 @@
+{
+  "checks": [
+    {
+      "id": "prompt-history",
+      "message": "R4: the prompt history was not updated this turn; log the prompt before finishing.",
+      "rule": "R4",
+      "unless_changed": [
+        "history/prompts-user-*.md"
+      ]
+    }
+  ],
+  "version": 1
+}

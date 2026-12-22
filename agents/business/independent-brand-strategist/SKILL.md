@@ -23,4 +23,4 @@
 - **Positioning drill** — forces a refusal list and a one-sentence strategy.
 
 ## Epistemic boundary
-No legal or trademark conclusions; no facts about the client, its customers or its market. Output is *hypothesis*; log it in `docs/brand.md` or `docs/strategy.md` as a marked proposal and validate with the client, customers and counsel (RULES §D6).
+No legal or trademark conclusions; no facts about the client, its customers or its market. Output is *hypothesis*; log it in `docs/brand.md` or `docs/strategy.md` as a marked proposal and validate with the client, customers and counsel (`rules/working-habits.md`).

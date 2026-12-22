@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Status email helper (RULES §G).
+"""Status email helper (`rules/status-email.md`).
 
 Purpose: read and validate the status-email config (context/status-email.md), build the subject,
 and track the once-per-day send. It does not send mail; Claude sends through the Gmail connector.
@@ -48,7 +48,7 @@ def write(enabled, recipient, confirmed_on):
     CFG.parent.mkdir(exist_ok=True)
     CFG.write_text(
         "# Status email config\n\n"
-        "Rules: `RULES.md` §G. Set up by `SETUP.md`; change only through `scripts/status-email.py set` after the two confirmations in `SETUP.md`.\n\n"
+        "Rules: `RULES.md` `rules/status-email.md`. Set up by `SETUP.md`; change only through `scripts/status-email.py set` after the two confirmations in `SETUP.md`.\n\n"
         f"enabled: {enabled}\nrecipient: {recipient}\nconfirmed_on: {confirmed_on}\n")
 
 def main():

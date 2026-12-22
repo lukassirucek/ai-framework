@@ -3,7 +3,7 @@
 
 Purpose: Gemini (agy) research output cites sources as
   https://vertexaisearch.cloud.google.com/grounding-api-redirect/...
-which expire and hide the real page (RULES B5). This script follows each
+which expire and hide the real page (`rules/knowledge-cache.md`). This script follows each
 redirect once (HTTP HEAD/GET, no body read) and rewrites the Markdown file.
 
 Usage:

@@ -9,6 +9,10 @@
       "Read(./code/**/.env)",
       "Read(./code/**/.env.*)",
       "Read(./code/**/.ftp.env)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)"
     ]
   },
   "sandbox": {
@@ -37,6 +41,15 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/path-guard.py\" hook"
           }
         ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/plugins/rules-standard/engine/rules.py\" hook claude pre-tool"
+          }
+        ]
       }
     ],
     "SubagentStop": [
@@ -55,6 +68,14 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/prompt-log.py\" hook"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/plugins/rules-standard/engine/rules.py\" hook claude prompt"
           }
         ]
       }
@@ -83,6 +104,14 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/release-gate.py\" install --quiet"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/plugins/rules-standard/engine/rules.py\" hook claude session-start"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -101,6 +130,25 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/webfetch-save.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/plugins/rules-standard/engine/rules.py\" hook claude post-tool"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/plugins/rules-standard/engine/rules.py\" hook claude stop"
           }
         ]
       }

@@ -13,6 +13,9 @@
     "releases/gate/*",
     "project.local.json",
     "_to_delete/*",
+    "rules/_system/usage.jsonl",
+    "rules/_system/violations.jsonl",
+    "rules/_system/state/*",
     ".tmp/*"
   ],
   "keep": [

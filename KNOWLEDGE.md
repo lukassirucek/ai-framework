@@ -1,6 +1,6 @@
 # Knowledge index
 
-Index of `knowledge/*.md`: research retrieved from the internet or online documentation (tools, web standards, hosting, SEO, market). Research on one company (the client, its competitors, customers) lives in `context/research/` and `docs/` instead. Rules: `RULES.md` §B.
+Index of `knowledge/*.md`: research retrieved from the internet or online documentation (tools, web standards, hosting, SEO, market). Research on one company (the client, its competitors, customers) lives in `context/research/` and `docs/` instead. Rules: `RULES.md` `rules/knowledge-cache.md`.
 Before searching online: `python3 scripts/knowledge-find.py <terms>`. Add or refresh entries with `scripts/knowledge-add.py` (it writes the file and this index together).
 
 Entry format: title as a link to the file · retrieved date · fresh-until date · tags — summary

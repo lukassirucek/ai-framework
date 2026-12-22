@@ -12,5 +12,7 @@
   "initialised_from": "",
   "leftover_patterns": [],
   "leftover_scan_skip": [],
-  "drive_share_dir": "share"
+  "drive_share_dir": "share",
+  "rules_engine": "plugin",
+  "rules_engine_note": "plugin = plugins/rules-standard (RULES.md core + rules/ modules, rules.py). classic = the old A-G RULES.md (archived; git history)."
 }

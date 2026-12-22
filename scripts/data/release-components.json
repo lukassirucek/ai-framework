@@ -1,5 +1,5 @@
 {
-  "_comment": "Release-gate components (RULES F4). www and app are EXAMPLES: init replaces them with the project's sites. One entry per site repo in code/. deploy: commands that publish the site; prog = program name, args_any = any of these arguments (omit = every call), A deploy command run inside (or naming) one repo gates that component; run elsewhere it gates every component it could deploy. git pushes to prod_branch and uploads (lftp, sftp, scp, rsync, rclone, ncftpput, wput) from or naming the repo are always gated. Hosting per site: TODO confirm (code/README.md).",
+  "_comment": "Release-gate components (`rules/qa-gate.md`). www and app are EXAMPLES: init replaces them with the project's sites. One entry per site repo in code/. deploy: commands that publish the site; prog = program name, args_any = any of these arguments (omit = every call), A deploy command run inside (or naming) one repo gates that component; run elsewhere it gates every component it could deploy. git pushes to prod_branch and uploads (lftp, sftp, scp, rsync, rclone, ncftpput, wput) from or naming the repo are always gated. Hosting per site: TODO confirm (code/README.md).",
   "www": {
     "repo": "code/www.example.com",
     "prod_branch": "production",

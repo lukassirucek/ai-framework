@@ -1,6 +1,6 @@
 # memory
 
-All project memory of Claude Code and Gemini CLI / Antigravity lives here, inside the project. Rules: `RULES.md` §E. The only memory kept outside is the vendors' online memory (e.g. claude.ai memory on Anthropic's servers).
+All project memory of Claude Code and Gemini CLI / Antigravity lives here, inside the project. Rules: `RULES.md` `rules/memory-handover.md`. The only memory kept outside is the vendors' online memory (e.g. claude.ai memory on Anthropic's servers).
 
 ```
 memory/

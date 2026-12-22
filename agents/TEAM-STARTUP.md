@@ -25,7 +25,7 @@ Tabs: `scripts/data/team-roster.txt`. Models: `agent-models.txt` (normal) and `a
 - One Claude pool is shared by all Claude tabs: prefer one squad at a time, about three Claude tabs at once.
 
 ## Working rules
-The coordinator sends a task to the squad lead; the lead splits it; members report to the lead. Builders on a site use separate branches (RULES §F2); two tools never share a branch or a working folder at the same time. If two roles must work in the same repo in parallel, use `git worktree` folders under `.tmp/worktrees/`. Releases end with `qa-tester` (RULES §F4). Antigravity tabs have no Claude hooks: they log by hand and run `release-gate.py verify` themselves.
+The coordinator sends a task to the squad lead; the lead splits it; members report to the lead. Builders on a site use separate branches (`rules/repos-and-releases.md`); two tools never share a branch or a working folder at the same time. If two roles must work in the same repo in parallel, use `git worktree` folders under `.tmp/worktrees/`. Releases end with `qa-tester` (`rules/qa-gate.md`). Antigravity tabs have no Claude hooks: they log by hand and run `release-gate.py verify` themselves.
 
 ## After starting, report to Lukas
 Profile and why; tab → agent → tool/model; skipped or failed tabs; anything he must do.

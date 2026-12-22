@@ -11,7 +11,7 @@ Usage: python3 scripts/release-gate.py <status|run|record|verify|install|hook|gi
   record COMPONENT --verdict pass|fail --report releases/qa/<file>.md --by qa-tester
   verify COMPONENT          exit 0 only if the current clean commit has a PASS
   install [--quiet]         add a pre-push hook (production branch) to every component repo that exists
-  hook                      Claude Code PreToolUse hook for Bash (JSON on stdin); exit 2 blocks the command. Also runs the QA delete guard (scripts/qa-guard.py, RULES F10)
+  hook                      Claude Code PreToolUse hook for Bash (JSON on stdin); exit 2 blocks the command. Also runs the QA delete guard (scripts/qa-guard.py, `rules/qa-gate.md`)
   git-hook COMPONENT        called by the installed pre-push hook (ref lines on stdin)
 Override (Lukas's own terminal only, never agents): RELEASE_GATE_OVERRIDE="reason" git push ... (logged in releases/gate/OVERRIDES.log).
 Example: python3 scripts/release-gate.py verify www
@@ -341,10 +341,10 @@ def cmd_hook(_):
         print(reason, file=sys.stderr); sys.exit(2)
     comps, over = scan(cmd, cwd)
     if over:
-        print("release gate: the override is for Lukas's own terminal only (RULES F9).", file=sys.stderr); sys.exit(2)
+        print("release gate: the override is for Lukas's own terminal only (`rules/qa-gate.md`).", file=sys.stderr); sys.exit(2)
     blocked = [msg for ok, msg in (verify(c) for c in sorted(comps)) if not ok]
     if blocked:
-        print("release gate (RULES F4): blocked. " + " | ".join(blocked), file=sys.stderr); sys.exit(2)
+        print("release gate (`rules/qa-gate.md`): blocked. " + " | ".join(blocked), file=sys.stderr); sys.exit(2)
 
 
 def main():

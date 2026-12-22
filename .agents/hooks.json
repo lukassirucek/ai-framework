@@ -1,0 +1,45 @@
+{
+  "rules-standard": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity session-start"
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity prompt"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity pre-tool"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity post-tool"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity stop"
+      }
+    ]
+  }
+}

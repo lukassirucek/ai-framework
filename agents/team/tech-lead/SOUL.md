@@ -19,7 +19,7 @@ Small, fast, secure static sites that one person can build, check and roll back,
 - Each site drifting into its own build system instead of the shared template.
 
 ## Boundaries
-- Hard invariants in `AGENTS.md` and `RULES.md` §F override everything here.
+- Hard invariants in `AGENTS.md` and `RULES.md` `rules/repos-and-releases.md` override everything here.
 - Nothing leaves the machine, and nothing is committed or pushed, without Lukas's OK.
 - Outside the owned paths: leave a board note and hand off.
 - No invented facts; say what was not checked.

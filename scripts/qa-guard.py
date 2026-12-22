@@ -119,7 +119,7 @@ def hook(data):
     if data.get("tool_name") != "Bash" or data.get("agent_type") != AGENT:
         return None
     r = check((data.get("tool_input") or {}).get("command") or "", data.get("cwd") or ROOT)
-    return r and "QA delete guard (RULES F10): blocked, %s. QA deletes only inside %s/ and by absolute path; leave anything else and name it in the report." % (r, SAFE)
+    return r and "QA delete guard (`rules/qa-gate.md`): blocked, %s. QA deletes only inside %s/ and by absolute path; leave anything else and name it in the report." % (r, SAFE)
 
 
 if __name__ == "__main__":

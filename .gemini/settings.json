@@ -1,5 +1,79 @@
 {
-  "context": { "fileName": ["AGENTS.md", "GEMINI.md", "RULES.md"] },
-  "tools": { "exclude": ["save_memory"] },
-  "experimental": { "autoMemory": false }
+  "context": {
+    "fileName": [
+      "AGENTS.md",
+      "GEMINI.md",
+      "RULES.md"
+    ]
+  },
+  "tools": {
+    "exclude": [
+      "save_memory"
+    ]
+  },
+  "experimental": {
+    "autoMemory": false
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "rules-standard",
+            "type": "command",
+            "command": "python3 \"$GEMINI_PROJECT_DIR/plugins/rules-standard/engine/rules.py\" hook gemini session-start"
+          }
+        ]
+      }
+    ],
+    "BeforeAgent": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "rules-standard",
+            "type": "command",
+            "command": "python3 \"$GEMINI_PROJECT_DIR/plugins/rules-standard/engine/rules.py\" hook gemini prompt"
+          }
+        ]
+      }
+    ],
+    "BeforeTool": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "rules-standard",
+            "type": "command",
+            "command": "python3 \"$GEMINI_PROJECT_DIR/plugins/rules-standard/engine/rules.py\" hook gemini pre-tool"
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "rules-standard",
+            "type": "command",
+            "command": "python3 \"$GEMINI_PROJECT_DIR/plugins/rules-standard/engine/rules.py\" hook gemini post-tool"
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "rules-standard",
+            "type": "command",
+            "command": "python3 \"$GEMINI_PROJECT_DIR/plugins/rules-standard/engine/rules.py\" hook gemini stop"
+          }
+        ]
+      }
+    ]
+  }
 }

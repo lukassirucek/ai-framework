@@ -11,19 +11,22 @@ Lessons from earlier projects are built in (checklist at the end).
 
 The SessionStart hook will report the old project's pending handover and status-email config. Ignore both: step 4 archives them.
 
+What a clone of the public framework contains: the rules (plugin `plugins/rules-standard/`: core `RULES.md`, modules in `rules/`, guards and checks in `rules/_system/`, hooks for Claude Code, Gemini CLI and Antigravity, checked by `scripts/check-rules.sh`), all scripts, the 8-role agent team, the release gate with example components `www` and `app`, generic knowledge, doc stubs and empty memory indexes. It has no history, no memory topic files and no status-email config.
+
 ## 1. Questions (choice dialog; free text only where needed)
 | # | Question | Goes to |
 | :-- | :-- | :-- |
 | 1 | Project name, slug, one-line description | `project.json`, README, AGENTS |
 | 2 | Which folder was copied (source project)? Check it yourself first: `README.md`, `project.json` and the folder list tell which project it was. The source may not be the one Lukas remembers. | archive label, leftover patterns |
 | 3 | Root git remote; Drive folder path and id | `project.json`, `context/SOURCES.md` |
-| 4 | Will the project build websites or apps? Then `code/` holds one git repo each, ignored by the root | RULES §F, `code/README.md`, `.gitignore` |
+| 4 | Will the project build websites or apps? Then `code/` holds one git repo each, ignored by the root | `rules/repos-and-releases.md`, `code/README.md`, `.gitignore` |
 | 5 | Agent team (roles in cmux) and QA release gate? Which roles fit this project? (default: the 8 roles in `agents/team/`) | `agents/team/`, `scripts/data/*`, `releases/`, `scripts/release-gate.py` |
 | 5b | How will sites be built? (default: the Python + YAML template, `code/README.md`) | `code/README.md`, `docs/decisions.md` |
-| 6 | What counts as confidential or personal data here, and what must never leave the machine | RULES §F, AGENTS hard invariants |
+| 6 | What counts as confidential or personal data here, and what must never leave the machine | `rules/repos-and-releases.md`, AGENTS hard invariants |
 | 7 | Old content: move to `_to_delete/<label>/` (default) or delete | step 3 |
 | 8 | Source material to copy in now (Drive docs, step 5c) or later | `context/research/`, `context/SOURCES.md` |
 | 9 | Status emails: yes/no; the address is asked and confirmed twice in `SETUP.md`, never copied from the old project | `context/status-email.md` |
+| 10 | Rules: which modules fit (default: all 10 that ship) and which project rules to add now (step 5d) | `rules/`, `RULES.md` routing, `docs/decisions.md` |
 
 ## 2. Configure
 ```
@@ -71,25 +74,32 @@ Copy generic knowledge entries the new project can use, such as web standards, h
 3. `releases/README.md` (components, checklist), empty `RELEASE-LOG.md`, `releases/qa/` and `releases/gate/` with `.gitkeep`.
 4. `python3 scripts/build-agent-adapters.py` outside the sandbox (it writes `.claude/agents/`), then `python3 scripts/test-release-gate.py` (outside the sandbox for the git record flow) and `python3 scripts/test-qa-guard.py`.
 5. `.claude/settings.json` needs `PreToolUse` (matcher `Bash`) → `release-gate.py hook`, SessionStart → `release-gate.py install --quiet`, and `sandbox.network.allowUnixSockets` for the cmux socket. Claude's auto mode may refuse to add the PreToolUse hook itself (it did on 2026-12-06): then Lukas adds it.
-6. RULES §F: release gate, verdicts, QA deletes (F4, F9, F10 here); AGENTS: agent list and the gate invariant; CLAUDE/GEMINI: subagents, team startup, gate without hooks; slash commands `/standup`, `/release-check`, `/start-team`, `/team-mode`.
+6. `rules/repos-and-releases.md`: release gate, verdicts, QA deletes (F4, F9, F10 here); AGENTS: agent list and the gate invariant; CLAUDE/GEMINI: subagents, team startup, gate without hooks; slash commands `/standup`, `/release-check`, `/start-team`, `/team-mode`.
 
 ## 5c. Source material
 Export Google Docs with the Drive connector (`download_file_content`, `exportMimeType` `text/markdown`). Save each as `context/research/<name>.md`: frontmatter (title, source URL, retrieved, fresh_until, language, status "leads to verify"), `## Summary`, then `## Full content (verbatim)`. Read the file before saving it.
 
+## 5d. Rules (rules-standard plugin, already installed)
+Rules change only through `rules.py` (`python3 plugins/rules-standard/engine/rules.py`); `RULES.md`, `rules/`, `CLAUDE.md`, `.agents/`, tool settings and `.githooks/` are write-protected (guard R1). Guide: `plugins/rules-standard/USER-GUIDE.md`.
+1. Check the install: `rules.py lint`, `rules.py test`, `git config core.hooksPath` (must print `.githooks`; if not, `rules.py install init --dry-run`, then without `--dry-run`).
+2. Modules: keep the shipped ones (`scripts-registry`, `knowledge-cache`, `prompt-history`, `working-habits`, `memory-handover`, `repos-and-releases`, `qa-gate`, `client-data-privacy`, `status-email`, `every-surface`); retire rules that do not fit (`rules.py retire <ID> --reason …`), add packs that do (`rules.py install pack --list`, e.g. `bilingual-static-site`, `drive-publish`).
+3. Project rules from questions 4–6: `rules.py add --module <m> --level M --text "…" --origin "<Lukas's words, verbatim, five or more, already in history/prompts-user-*.md>" --why "…"`. The origin must be a real logged prompt, so log the init prompt first (`prompt-log.py summarize --prompt …`). Never invent it.
+4. Hard stops (H) and checks (S) need a guard or check in `rules/_system/`; see `plugins/rules-standard/ADAPTERS.md`. The `outbound` guard is not installed in the framework because it would also stop thread replies; add it only for a project with no chat surface.
 ## 6. Rewrite the root files for the new project
-- `RULES.md`: sections A to E and G stay (subject prefix in G1). Rewrite §F for the project's own risks: repos, branches, outside actions, confidentiality, personal data, languages, secrets. Keep it under 12,000 characters.
+- Rules: not by hand. Project-specific risks (repos, branches, outside actions, confidentiality, personal data, languages, secrets) become rules through `rules.py add` (step 5d); the status-email subject prefix lives in `project.json`.
 - `AGENTS.md`: what the project is, deliverables table, hard invariants, repository map, working agreement, tools. Unknown facts become `TODO: confirm`. Keep it under 12,000 characters.
 - `CLAUDE.md`: imports (`@RULES.md`, `@AGENTS.md`, `@memory/HANDOVER.md`, `@memory/shared/MEMORY.md`, `@memory/gemini/MEMORY.md`), hooks, memory path, end-of-turn line with `--prompt`, repos, sandbox note, slash commands.
 - `GEMINI.md`, `README.md`, `OPERATING-GUIDE.md` (say this → this happens), `SETUP.md`, `SCRIPTS.md`, `KNOWLEDGE.md` header, `history/README.md`, `memory/README.md`.
 - Project folders with README or stub files, for example `docs/`, `context/research/`, `status/` (BOARD, BLOCKERS), `code/README.md`, `context/SOURCES.md`, and a first entry in `docs/decisions.md`.
 - `.gitignore`: `/code/*` with `!/code/README.md`, secrets (`.env*`, `.ftp.env`, keys), `_to_delete/`, `.tmp/`, `node_modules/`.
-- `.claude/settings.json`: `autoMemoryDirectory`, deny reads of `.env*` and `.ftp.env` (root and `code/**`), hooks: UserPromptSubmit `prompt-log.py hook`, PostToolUse `Task|Agent|SendMessage` and SubagentStop `prompt-log.py hook-agent`, PostToolUse WebFetch `webfetch-save.py`, SessionStart `memory-handover.py status --for claude` and `status-email.py check`.
-- `.claude/commands/`: keep `setup.md`, `status.md`, `init-project.md`; add project commands.
-- `.gemini/settings.json`: `context.fileName` = AGENTS, GEMINI, RULES; `save_memory` excluded; autoMemory off.
+- `.claude/settings.json` (already wired in the framework; check, do not rebuild): `autoMemoryDirectory: memory/claude`, `plansDirectory: docs/plans`, deny reads of `.env*` and `.ftp.env` (root and `code/**`), hooks: UserPromptSubmit `prompt-log.py hook` and `rules.py hook claude prompt`; PreToolUse `*` `rules.py hook claude pre-tool` (guards); PreToolUse Bash `release-gate.py hook` (also the QA delete guard) and Write|Edit `path-guard.py hook`; PostToolUse `Task|Agent|SendMessage` and SubagentStop `prompt-log.py hook-agent`; PostToolUse WebFetch `webfetch-save.py`; SessionStart `memory-handover.py status --for claude`, `status-email.py check`, `release-gate.py install --quiet`, `rules.py hook claude session-start`; permissions `ask` for `git commit` and `git push` (guard R2). Bash cannot write `.claude/`: use the Edit tool; the protected files change only through `rules.py install` or by Lukas.
+- `.claude/commands/`: keep `setup.md`, `status.md`, `init-project.md`, and the plugin's `rule.md`, `rules-review.md`, `rules-stats.md`; add project commands. The skill `.claude/skills/rules-standard/` comes with the plugin.
+- `.gemini/settings.json`: `context.fileName` = AGENTS, GEMINI, RULES; `save_memory` excluded; autoMemory off; the plugin's hooks. Antigravity: `.agents/hooks.json` and `.agents/rules/00-RULES.md` (generated).
 
 ## 7. Check
 ```
-bash scripts/sync-agent-rules.sh
+python3 plugins/rules-standard/engine/rules.py lint
+python3 plugins/rules-standard/engine/rules.py test
 bash scripts/check-rules.sh          # must print check-rules: OK (status-email WARN is fine until SETUP)
 python3 scripts/init-project.py leftovers
 python3 scripts/memory-handover.py status --for claude
@@ -108,9 +118,12 @@ Run `SETUP.md` (status emails, confirmed twice). Write the first handover: `pyth
 - [ ] Old pending handover and old status-email config: archived, not acted on.
 - [ ] Prompt from the current session kept in the new history (`--keep-prompt-since`).
 - [ ] Memory index lines pointing to archived files: removed (`reset` rewrites the indexes).
-- [ ] `.agents/rules/00-RULES.md` regenerated after the RULES rewrite.
+- [ ] Rules changed only through `rules.py`; `rules.py lint` and `test` pass; `.agents/rules/00-RULES.md` is the generated mirror.
 - [ ] `KNOWLEDGE.md` lines of archived entries removed; index and files agree.
 - [ ] Logging works without hooks (`summarize --prompt`) for project threads, Gemini and Antigravity.
+- [ ] `scripts/data/release-components.json` and `release-checks.json`: the example components `www` and `app` replaced or removed.
+- [ ] `project.json` `leftover_patterns` list the old project's words (the framework's starter list is empty).
+- [ ] No remote `framework` in the new project: `framework-public.py` is only for the framework's own folder.
 - [ ] Nothing committed or pushed without Lukas's OK.
 
 ## Log

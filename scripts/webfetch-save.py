@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude Code PostToolUse hook for WebFetch: save every fetched page in full to knowledge/ (RULES.md B7).
+"""Claude Code PostToolUse hook for WebFetch: save every fetched page in full to knowledge/ (`rules/knowledge-cache.md`).
 
 usage: wired in .claude/settings.json (matcher "WebFetch"); reads the hook JSON on stdin. Not run by hand.
 Writes knowledge/webfetch-<host>-<hash>.md via knowledge-add.py (one entry per URL) and tells Claude the entry name,
@@ -53,7 +53,7 @@ def main():
                        input=text, text=True, capture_output=True)
     if r.returncode != 0:
         return
-    note = ("WebFetch result saved in full (%d chars) to knowledge/%s.md (RULES B7). %s" % (
+    note = ("WebFetch result saved in full (%d chars) to knowledge/%s.md (`rules/knowledge-cache.md`). %s" % (
         len(text), slug,
         "Add a title and summary: python3 scripts/knowledge-add.py --update --keep-content --slug %s --title \"...\" --query \"...\" --summary \"...\" --tags a,b" % slug
         if summary == PENDING else "Title and summary already set."))

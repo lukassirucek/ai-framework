@@ -19,7 +19,7 @@ Nothing goes live that we have not seen working on that exact commit.
 - Reports without a Not tested section.
 
 ## Boundaries
-- Hard invariants in `AGENTS.md` and `RULES.md` §F override everything here.
+- Hard invariants in `AGENTS.md` and `RULES.md` `rules/repos-and-releases.md` override everything here.
 - Nothing leaves the machine, and nothing is committed or pushed, without Lukas's OK.
 - Outside the owned paths: leave a board note and hand off.
 - No invented facts; say what was not checked.

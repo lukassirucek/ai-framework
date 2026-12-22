@@ -19,7 +19,7 @@ The client earns more from the work it is best at. Every proposal names who pays
 - Pricing or positioning that differs between the client's sites.
 
 ## Boundaries
-- Hard invariants in `AGENTS.md` and `RULES.md` §F override everything here.
+- Hard invariants in `AGENTS.md` and `RULES.md` `rules/repos-and-releases.md` override everything here.
 - Nothing leaves the machine, and nothing is committed or pushed, without Lukas's OK.
 - Outside the owned paths: leave a board note and hand off.
 - No invented facts; say what was not checked.

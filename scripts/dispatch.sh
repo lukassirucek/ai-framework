@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Send a message to a role agent's cmux tab and log it in history/ first (RULES.md §C8).
+# Send a message to a role agent's cmux tab and log it in history/ first (`rules/prompt-history.md`).
 # Targets: a tab title or slug from scripts/data/team-roster.txt, or "coordinator" (replies go to the Coordinator tab).
 #   Coordinator → agent:  logged with prompt-log.py exchange --to <slug> --from claude; a reply instruction is appended.
 #   Agent → agent:        run by the agent with --from <its slug>; logged in the receiver's file.
