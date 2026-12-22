@@ -1,0 +1,36 @@
+{
+  "name": "bilingual-static-site",
+  "description": "Static two-language article site: front matter, localized slugs, Markdown twins for agents, cited sources.",
+  "letter": "B",
+  "trigger": "article, build, slug, seo, netlify, static site",
+  "rules": [
+    {
+      "level": "M",
+      "text": "Write articles as Markdown with front matter, run the build, and commit the generated site together with the sources."
+    },
+    {
+      "level": "M",
+      "text": "Give every article a version in each site language with its own localized lowercase slug without diacritics; the build fails when one is missing."
+    },
+    {
+      "level": "M",
+      "text": "Front matter holds title, slug, date, language, summary, tags and sources; a draft flag keeps an article out of the build."
+    },
+    {
+      "level": "M",
+      "text": "Keep the SEO title within 60 characters and the SEO description within 160."
+    },
+    {
+      "level": "M",
+      "text": "Generate a Markdown twin of every page for agents plus an index of them; do not write these by hand."
+    },
+    {
+      "level": "M",
+      "text": "Output is static HTML, CSS and JavaScript only: no server code and no CMS."
+    },
+    {
+      "level": "M",
+      "text": "Cite sources and make no unverified claims."
+    }
+  ]
+}

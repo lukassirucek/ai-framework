@@ -1,0 +1,1 @@
+{"conversationId": "c1", "cwd": "/p", "hookEventName": "PreToolUse", "lastUserInput": "hi", "toolCall": {"id": "1", "name": "run_command", "args": {"CommandLine": "ls"}}, "stepIdx": 3}

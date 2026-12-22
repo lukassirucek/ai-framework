@@ -1,0 +1,54 @@
+{
+  "www": [
+    {
+      "name": "tools installed",
+      "run": "test -d node_modules && test -x .venv/bin/python"
+    },
+    {
+      "name": "build is up to date and valid",
+      "run": ".venv/bin/python build.py >/dev/null && test -z \"$(git status --porcelain)\""
+    },
+    {
+      "name": "html, browser and accessibility checks",
+      "run": "npm test"
+    },
+    {
+      "name": "consent flow",
+      "run": "npm run test:consent"
+    },
+    {
+      "name": "legal texts approved",
+      "run": "grep -q '^legal_review: approved' site.yml"
+    },
+    {
+      "name": "no env files tracked",
+      "run": "! git ls-files | grep -E '(^|/)\\.env' | grep -v '\\.env\\.example$'"
+    }
+  ],
+  "app": [
+    {
+      "name": "tools installed",
+      "run": "test -d node_modules && test -x .venv/bin/python"
+    },
+    {
+      "name": "build is up to date and valid",
+      "run": ".venv/bin/python build.py >/dev/null && test -z \"$(git status --porcelain)\""
+    },
+    {
+      "name": "html, browser and accessibility checks",
+      "run": "npm test"
+    },
+    {
+      "name": "consent flow",
+      "run": "npm run test:consent"
+    },
+    {
+      "name": "legal texts approved",
+      "run": "grep -q '^legal_review: approved' site.yml"
+    },
+    {
+      "name": "no env files tracked",
+      "run": "! git ls-files | grep -E '(^|/)\\.env' | grep -v '\\.env\\.example$'"
+    }
+  ]
+}

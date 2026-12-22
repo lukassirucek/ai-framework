@@ -1,0 +1,52 @@
+{
+  "name": "job-search",
+  "description": "Job applications: originals intact, one naming stem, tracker current, nothing sent without approval.",
+  "letter": "J",
+  "trigger": "job posting, application, CV, cover letter, interview, recruiter",
+  "rules": [
+    {
+      "level": "M",
+      "text": "Save each posting as received, with capture date and source; keep notes in a separate section below it."
+    },
+    {
+      "level": "M",
+      "text": "Name each application company-date-role-city in snake case; the same stem names its job, cover letter and interview files."
+    },
+    {
+      "level": "M",
+      "text": "Update the tracker in the same turn as any change of status, date or next step."
+    },
+    {
+      "level": "M",
+      "text": "Write plain and concrete: results and numbers over adjectives, no buzzwords, no filler."
+    },
+    {
+      "level": "M",
+      "text": "Create drafts only; send, submit or post nothing until the user has seen the exact recipients, subject and text."
+    },
+    {
+      "level": "M",
+      "text": "Do not use a former employer's internal information beyond what the public CV already says."
+    },
+    {
+      "level": "M",
+      "text": "Score every posting from one to ten with reasons, ask for the user's own score, and record both in the same turn."
+    },
+    {
+      "level": "M",
+      "text": "Record each company's size and type with source and date; unknown stays unknown."
+    },
+    {
+      "level": "M",
+      "text": "Record what each application form asks: channel, exact posting and form URLs, and the tracking system."
+    },
+    {
+      "level": "M",
+      "text": "Read LinkedIn only in the user's own signed-in browser, read-only; do not click apply, save, connect, follow or message."
+    },
+    {
+      "level": "M",
+      "text": "State facts about the user only from the user's record or the posting."
+    }
+  ]
+}

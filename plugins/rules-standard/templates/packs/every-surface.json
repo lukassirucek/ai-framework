@@ -1,0 +1,36 @@
+{
+  "name": "every-surface",
+  "description": "Rules that must hold on chat, desktop, mobile and CLI alike, including surfaces without hooks.",
+  "letter": "X",
+  "trigger": "claude desktop, cowork, mobile chat, no hooks, device bridge, unattended run",
+  "rules": [
+    {
+      "level": "M",
+      "text": "On surfaces without hooks nothing logs for you; do not assume history or knowledge was written."
+    },
+    {
+      "level": "M",
+      "text": "Run scripts from the project root; through a device bridge, use the device shell."
+    },
+    {
+      "level": "M",
+      "text": "After opening any web source for an answer, store it in the knowledge base before replying."
+    },
+    {
+      "level": "M",
+      "text": "Make the last action of every turn the history summary command; it is not optional and not only when asked."
+    },
+    {
+      "level": "M",
+      "text": "After touching scripts, knowledge, history or memory, run the rule checker."
+    },
+    {
+      "level": "M",
+      "text": "If the project folder is unreachable, say so in the reply, claim nothing was logged, and log in the next session."
+    },
+    {
+      "level": "M",
+      "text": "In an unattended run take the most reasonable reading, say which, and carry on."
+    }
+  ]
+}

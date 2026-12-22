@@ -1,0 +1,59 @@
+# User guide
+
+`rules.py` below means `python3 plugins/rules-standard/engine/rules.py`. Run it from the project root. Exit codes: 0 ok, 1 findings or refusal, 2 usage error. Rule files change only through the writer commands; the protection guard denies direct edits.
+
+## Add a rule
+Say it in chat ("always name files in snake case"). The skill (or `/rule`) will:
+1. `rules.py find <terms>`: if a rule already covers it, edit that one.
+2. Pick the level: can a tool call be blocked -> H (needs a guard); can it be verified after the turn -> S (needs a check); applies to every task -> C; otherwise M.
+3. Pick the home: core only for rules every task needs, else a module (`rules.py install module` creates one).
+4. `rules.py add --module jobs --level M --text "Name each application company-date-role in snake case." --origin "<your words, at least five>" --why "<reason>"`.
+
+The writer refuses near-duplicates, an over-full core (pass `--demote ID --demote-to MODULE`), and an origin quote that is not in the prompt history. It syncs mirrors, lints, and rolls every file back on failure.
+
+Rule text: imperative, at most 25 words, no rule numbers (state exceptions in words), no dates or names, NEVER only in H and C rules.
+
+## Change a rule
+- `rules.py edit ID --text "..."`
+- `rules.py merge KEEP DROP`
+- `rules.py move ID --module MODULE`
+- `rules.py retire ID --reason "..."` (the ID is never reused)
+- `rules.py promote ID --level H --enforcer GUARD_ID` and `rules.py demote ID --level C`
+
+Weakening an H rule (edit, merge, retire, demote) needs `--confirm-1` and `--confirm-2`: two different verbatim quotes of yours (at least five words each), from two different prompts in the history. With no history available the writer refuses.
+
+### Prompt history
+The plugin does not write your prompt history; your tool or project does. `history_glob` in `rules/_system/config.json` points at it (for example `history/prompts-user-*.md`). Each prompt starts with a line beginning `### ` and the files are plain text. The writer checks origin and confirmation quotes against these entries. Without a history (`history_glob` unset or no match), an origin quote only needs five or more words, and weakening an H rule is refused because two confirmations cannot be verified. Keep the history files out of agents' write access: the protection guard covers `history/prompts-user-*`.
+
+To make logging enforced, install the check: `rules.py install init --guards protected-rules,prompt-history`. It adds an S rule and an end-of-turn check that fails when no `history/prompts-user-*.md` file changed during the turn; the agent is blocked once and must log the prompt, and a second failure is recorded as a violation. Edit the glob in `rules/_system/checks.json` if your history lives elsewhere. Works on every tool that has hooks (Claude Code, Gemini CLI, Antigravity, Codex).
+
+## Guards and checks
+- Starter guards come from `rules.py install init --guards NAME`. They are tested by cases in `rules/_system/tests/guards.jsonl` (`rules.py test`, `rules.py test --only ID`).
+- A custom guard or check is added by you in `rules/_system/guards.json` or `checks.json`, with at least one deny/ask case and one allow case (checks: one failing and one passing case). Lint reports an untested guard.
+- Guard decisions: deny, ask, inject. `ask` degrades to deny on Gemini CLI and Codex. A `critical` guard that cannot be evaluated blocks.
+- Checks run when the agent finishes a turn. A failed check blocks the end of the turn once; a second failure is logged as a violation.
+
+## Handle a violation
+1. `rules.py violation log ID --source user --note "what happened"`.
+2. Fix the work.
+3. `rules.py violation summary`: two violations of one M or C rule within 30 days is marked ESCALATE. Promote it to a guard or check (`rules.py promote`) or move it to the core.
+
+Hooks and checks log their own violations (`--source hook|check`).
+
+## Monthly review
+A new session prints `REVIEW DUE` after 30 days or 20 rule changes since the last report.
+1. `rules.py review report` writes `rules/_system/reviews/YYYYMM.md` (budget, levels, violations, usage, proposals, decisions).
+2. `rules.py review proposals` lists ESCALATE, CAN-HOOK, MERGE, SPLIT, SHORTEN, DEMOTE, DELETE? and STALE; the skill asks you at most four at a time.
+3. Approved changes go through the writer commands above.
+4. `rules.py review mark-reviewed ID...` stamps the rules you kept.
+
+## Inspect
+- `rules.py lint [--json] [--stats]`: grammar, budgets, metadata, enforcers, mirrors, tests. `--staged` is what the pre-commit hook runs.
+- `rules.py sync [--check]`: regenerate mirrors and `rules/_system/REGISTRY.md`.
+- `rules.py find TERM...`: ranked, accent-insensitive search.
+- `rules.py export [--plan free|paid | --limit N] [--write]`: ChatGPT custom-instructions text and project file (no hooks there); see INSTALL.md.
+- `rules.py hook <claude|gemini|antigravity|codex> <session-start|prompt|pre-tool|post-tool|stop>`: what the tools call; add `--dry-run` to test without side effects.
+- `rules.py install init|upgrade|module|pack`: see INSTALL.md (`pack --list` shows the ready-made rule packs).
+
+## Files in your project
+`RULES.md`, `rules/*.md`, `rules/_system/{meta,guards,checks,config}.json`, `CHANGELOG.md` (one line per change), `violations.jsonl`, `usage.jsonl`, `tests/`, `reviews/`, and `state/` (per-session scratch, safe to delete).

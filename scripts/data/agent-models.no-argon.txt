@@ -1,0 +1,4 @@
+# Fallback profile "no-argon": overrides agent-models.txt for the slugs listed; every other agent keeps its normal model.
+# Use while the Argon quota is exhausted. Same columns: <slug> <home> <model> <claude-fallback>
+web-dev            claude sonnet                   sonnet
+devops-coordinator agy    gemini-3.8-flash-medium  sonnet

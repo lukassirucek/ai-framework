@@ -1,0 +1,4 @@
+{"name": "send mail", "event": "pre-tool", "tool": "mcp__Gmail__send_message", "input": {}, "expect": "ask", "rule": "{{rule}}"}
+{"name": "slack send", "event": "pre-tool", "tool": "mcp__Slack__slack_send_message", "input": {}, "expect": "ask", "rule": "{{rule}}"}
+{"name": "read mail", "event": "pre-tool", "tool": "mcp__Gmail__search_threads", "input": {}, "expect": "allow", "rule": "{{rule}}"}
+{"name": "read file", "event": "pre-tool", "tool": "Read", "input": {"file_path": "a.md"}, "expect": "allow", "rule": "{{rule}}"}

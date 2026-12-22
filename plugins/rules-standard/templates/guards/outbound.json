@@ -1,0 +1,17 @@
+{
+  "id": "outbound",
+  "description": "Anything that sends a message outside asks first.",
+  "guards": [
+    {
+      "id": "outbound",
+      "rule": "{{rule}}",
+      "decision": "ask",
+      "message": "{{rule}}: ask before sending anything outside.",
+      "match": {
+        "tool": "(?i)(send_message|send_email|send_file|send_audio|slack_send|post_message|reply|forward|publish)"
+      }
+    }
+  ],
+  "level": "H",
+  "rule_text": "NEVER send or post anything outside without the user's explicit approval."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "git-commit",
+  "description": "Commit and push need an explicit yes (Claude permission entry).",
+  "guards": [
+    {
+      "type": "permission",
+      "id": "git-commit",
+      "rule": "{{rule}}",
+      "ask": [
+        "Bash(git commit *)",
+        "Bash(git push *)"
+      ]
+    }
+  ],
+  "level": "H",
+  "rule_text": "NEVER commit or push without the user's explicit approval."
+}

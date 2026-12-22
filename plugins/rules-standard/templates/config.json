@@ -1,0 +1,19 @@
+{
+  "history_glob": "history/prompts-user-*.md",
+  "mirrors": [],
+  "session_start_commands": [],
+  "standing_patterns": [
+    "always",
+    "never",
+    "from now on",
+    "going forward",
+    "every time",
+    "make it a rule",
+    "add a rule",
+    "vzdy",
+    "nikdy",
+    "od ted",
+    "pokazde",
+    "pravidlo"
+  ]
+}

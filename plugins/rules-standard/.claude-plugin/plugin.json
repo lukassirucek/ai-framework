@@ -1,0 +1,5 @@
+{
+  "name": "rules-standard",
+  "version": "1.0.0",
+  "description": "Manage AI-agent rules: lean core, on-demand modules, hook and check enforcement, single writer, monthly review."
+}

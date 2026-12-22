@@ -1,0 +1,5 @@
+# Lean roster while profile "no-argon" is active. Start others on demand: scripts/agent.sh <slug>.
+Strategy strategist
+Research researcher
+Web web-dev
+QA qa-tester

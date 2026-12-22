@@ -1,0 +1,2 @@
+{"name": "home memory", "event": "pre-tool", "tool": "Write", "input": {"file_path": "/home/x/.claude/projects/-p/memory/m.md"}, "expect": "deny", "rule": "{{rule}}"}
+{"name": "project memory", "event": "pre-tool", "tool": "Write", "input": {"file_path": "memory/claude/m.md"}, "expect": "allow", "rule": "{{rule}}"}

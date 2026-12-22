@@ -1,0 +1,36 @@
+{
+  "name": "drive-publish",
+  "description": "Publish rebuilt reports and indexes to a cloud folder safely: bundle, privacy scan, one copy per name.",
+  "letter": "U",
+  "trigger": "publish to drive, drive folder, publish report, upload to drive, dashboard",
+  "rules": [
+    {
+      "level": "M",
+      "text": "After any rebuild of an index, summary, report or dashboard, publish the current set to the configured cloud folder."
+    },
+    {
+      "level": "M",
+      "text": "Build a bundle first and run the privacy scan; if the scan fails, upload nothing."
+    },
+    {
+      "level": "M",
+      "text": "Upload only new or changed files and record each upload in a registry."
+    },
+    {
+      "level": "M",
+      "text": "Publish documents as native docs or sheets, and give an HTML dashboard a text companion; some readers cannot render HTML."
+    },
+    {
+      "level": "M",
+      "text": "Keep one copy per name: upload the new version, trash the old one, record the new ID; published copies are read-only outputs."
+    },
+    {
+      "level": "M",
+      "text": "Do not publish credentials, full account numbers, raw statements, exports, screenshots or anything from private folders."
+    },
+    {
+      "level": "M",
+      "text": "Log each publish with its files and as-of date; if the drive is unreachable, say so and do not claim it was published."
+    }
+  ]
+}

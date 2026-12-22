@@ -1,0 +1,44 @@
+{
+  "name": "qa-gate",
+  "description": "QA verdict bound to the exact tree before any merge, push or deploy; override only by the user.",
+  "letter": "Q",
+  "trigger": "qa, release gate, tests, verdict, design review",
+  "rules": [
+    {
+      "level": "M",
+      "text": "Merges, pushes and production deploys of shipped code need a recorded QA pass for the exact tree or commit."
+    },
+    {
+      "level": "M",
+      "text": "A verdict is bound to a tree fingerprint; any later change voids it and QA runs again."
+    },
+    {
+      "level": "M",
+      "text": "Only the QA role records verdicts, with a report that lists what was not tested."
+    },
+    {
+      "level": "M",
+      "text": "A fail or a missing pass blocks the merge, push or deploy; findings go to the owner and the blockers file."
+    },
+    {
+      "level": "M",
+      "text": "Do not edit, skip or quarantine tests to turn red green; the override belongs to the user in the user's own terminal."
+    },
+    {
+      "level": "M",
+      "text": "QA works in its own scratch folder and deletes only inside it, by absolute path."
+    },
+    {
+      "level": "M",
+      "text": "A major change to visual or user-facing components also needs design and UX review recorded on the same tree."
+    },
+    {
+      "level": "M",
+      "text": "Review about one in four gated trees for design even without a major change."
+    },
+    {
+      "level": "M",
+      "text": "The gate is local; server-side enforcement such as CI or branch protection is a separate task."
+    }
+  ]
+}

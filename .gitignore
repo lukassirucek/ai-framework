@@ -1,0 +1,31 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Site repos: each folder in code/ is its own git repo (RULES F1)
+/code/*
+!/code/README.md
+
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+.ftp.env
+*.pem
+*.key
+/secrets/
+
+# Local tool state
+.claude/settings.local.json
+.gemini/tmp/
+_to_delete/
+__pycache__/
+*.log
+node_modules/
+
+# Project-local scratch (all tools stay inside the project folder)
+/.tmp/
+
+# Private words for scripts/framework-public.py (never committed)
+project.local.json

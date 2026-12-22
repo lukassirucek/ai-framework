@@ -1,0 +1,28 @@
+{
+  "name": "shared-app-repo",
+  "description": "Apps edited by two tools or people: clean sync before edits, protect files the other tool needs.",
+  "letter": "A",
+  "trigger": "shared repo, app repo, ai studio, firebase, data model, security rules",
+  "rules": [
+    {
+      "level": "M",
+      "text": "Before any edit, require a clean git status and a fast-forward pull of main; if it diverged, stop and tell the user."
+    },
+    {
+      "level": "M",
+      "text": "Do not remove or rename files, entry points or script names that the other tool relies on without the user's approval."
+    },
+    {
+      "level": "M",
+      "text": "Keep native and store-specific files out of the app repo."
+    },
+    {
+      "level": "M",
+      "text": "Data-shape, security-rule or billing changes need a decision note with rollback and the user's approval."
+    },
+    {
+      "level": "M",
+      "text": "Treat users' content as personal data: use invented accounts and texts in tests, prompts and screenshots."
+    }
+  ]
+}

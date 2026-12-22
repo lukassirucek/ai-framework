@@ -1,0 +1,2 @@
+{"name": "built-in", "event": "pre-tool", "tool": "mcp__remote-devices__Claude_Browser__navigate", "input": {}, "expect": "deny", "rule": "{{rule}}"}
+{"name": "chrome ext", "event": "pre-tool", "tool": "mcp__claude-in-chrome__navigate", "input": {}, "expect": "allow", "rule": "{{rule}}"}

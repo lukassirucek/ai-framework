@@ -1,0 +1,5 @@
+{
+  "context": { "fileName": ["AGENTS.md", "GEMINI.md", "RULES.md"] },
+  "tools": { "exclude": ["save_memory"] },
+  "experimental": { "autoMemory": false }
+}

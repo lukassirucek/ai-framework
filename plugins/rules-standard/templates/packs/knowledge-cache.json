@@ -1,0 +1,32 @@
+{
+  "name": "knowledge-cache",
+  "description": "Search once, remember: check stored research first, store every result with its source.",
+  "letter": "K",
+  "trigger": "research, web search, look up, documentation, fetch page",
+  "rules": [
+    {
+      "level": "M",
+      "text": "Check the knowledge index before any web search or documentation lookup; use a matching fresh entry first."
+    },
+    {
+      "level": "M",
+      "text": "Search online only when nothing matches, the entry is insufficient, or it is past its freshness date."
+    },
+    {
+      "level": "M",
+      "text": "Store every research result as a knowledge file with a summary and its index line in the same step."
+    },
+    {
+      "level": "M",
+      "text": "Set freshness to 30 days for fast-changing topics and 180 for stable ones; refresh a stale entry in place."
+    },
+    {
+      "level": "M",
+      "text": "Keep the source URL and retrieval date with every external fact; name the knowledge file when an answer relies on it."
+    },
+    {
+      "level": "M",
+      "text": "Store every fetched page verbatim with the summary on top, never a link plus a short note."
+    }
+  ]
+}

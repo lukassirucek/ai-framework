@@ -1,0 +1,35 @@
+{
+  "name": "prompt-history",
+  "description": "Log every prompt and response so work is recoverable after days away; includes the enforced end-of-turn check.",
+  "letter": "P",
+  "trigger": "history, what did we decide, last week, recall, prompt log",
+  "rules": [
+    {
+      "level": "M",
+      "text": "Log every user prompt, every agent prompt with its full response, and every agent-to-agent message, in one history file per actor per week."
+    },
+    {
+      "level": "M",
+      "text": "Each history entry holds date, sender, recipient, exact model ID, the prompt, the response for agents, and a summary of two lines at most."
+    },
+    {
+      "level": "M",
+      "text": "Close the turn by writing the prompt and its summary to the history before finishing."
+    },
+    {
+      "level": "M",
+      "text": "When asked what was decided or done earlier, read the history first."
+    },
+    {
+      "level": "M",
+      "text": "Keep credentials and customers' personal data out of prompts and logs; do not rely on the logger to redact them."
+    },
+    {
+      "level": "M",
+      "text": "Report a delegation as finished only after its history entry with the full response exists."
+    }
+  ],
+  "guards": [
+    "prompt-history"
+  ]
+}

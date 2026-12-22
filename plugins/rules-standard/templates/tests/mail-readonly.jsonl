@@ -1,0 +1,3 @@
+{"name": "trash", "event": "pre-tool", "tool": "mcp__Gmail__trash_message", "input": {}, "expect": "deny", "rule": "{{rule}}"}
+{"name": "label", "event": "pre-tool", "tool": "mcp__Gmail__label_thread", "input": {}, "expect": "deny", "rule": "{{rule}}"}
+{"name": "search", "event": "pre-tool", "tool": "mcp__Gmail__search_threads", "input": {}, "expect": "allow", "rule": "{{rule}}"}

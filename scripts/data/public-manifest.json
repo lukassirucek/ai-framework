@@ -1,0 +1,32 @@
+{
+  "_comment": "Used by scripts/framework-public.py. exclude/keep are fnmatch globs ('*' also matches '/'). Files in scripts/data/public-starters/<path> replace <path> in the public tree. always_patterns are private words besides project.json leftover_patterns and project.local.json private_patterns. Every kept memory/*/MEMORY.md must have a starter (the private index lists private files).",
+  "branch": "framework-main",
+  "remote": "framework",
+  "public_url": "https://github.com/lukassirucek/ai-framework",
+  "exclude": [
+    "history/*",
+    "memory/*/*",
+    "context/status-email.md",
+    "context/research/*",
+    "context/skill-context/*",
+    "releases/qa/*",
+    "releases/gate/*",
+    "project.local.json",
+    "_to_delete/*",
+    ".tmp/*"
+  ],
+  "keep": [
+    "history/README.md",
+    "memory/*/MEMORY.md",
+    "memory/handovers/.gitkeep",
+    "context/research/README.md",
+    "context/skill-context/.gitkeep",
+    "releases/qa/.gitkeep",
+    "releases/gate/.gitkeep"
+  ],
+  "always_patterns": [
+    "/Users/[^/\\s]+/Projects/",
+    "cmsg_[A-Za-z0-9]{10,}",
+    "cse_[A-Za-z0-9]{10,}"
+  ]
+}

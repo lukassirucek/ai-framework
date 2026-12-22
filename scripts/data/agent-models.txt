@@ -1,0 +1,18 @@
+# Model per agent. Columns: <slug> <home> <model> <claude-fallback>
+#   home            tool the agent normally runs in as its own cmux tab: claude | agy (Antigravity CLI)
+#   model           claude alias (opus|sonnet|haiku) when home=claude; agy model id when home=agy (confirm ids with `agy models`)
+#   claude-fallback model of the Claude subagent wrapper (.claude/agents/<slug>.md) for delegation inside a Claude session
+# Read by scripts/agent.sh and scripts/build-agent-adapters.py. Edit here, then run build-agent-adapters.py.
+# --- Claude Opus: strategy, architecture, release gate
+strategist         claude opus                   opus
+tech-lead          claude opus                   opus
+qa-tester          claude opus                   opus
+# --- Gemini 4 Argon (Antigravity): build volume
+web-dev            agy    gemini-4-argon-high    sonnet
+devops-coordinator agy    gemini-4-argon-medium  sonnet
+# --- Claude Sonnet: research (WebFetch hook stores pages), design, language
+researcher         claude sonnet                 sonnet
+ux-visual-designer claude sonnet                 sonnet
+marketing-seo      claude sonnet                 sonnet
+# --- Simulation personas (agents/business/): Claude subagent only, no cmux tab
+independent-brand-strategist claude sonnet           sonnet

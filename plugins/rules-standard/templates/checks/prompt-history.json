@@ -1,0 +1,14 @@
+{
+  "id": "prompt-history",
+  "description": "Every turn logs the user's prompt in the project's prompt history (read when returning to a project).",
+  "checks": [
+    {
+      "id": "prompt-history",
+      "rule": "{{rule}}",
+      "unless_changed": ["history/prompts-user-*.md"],
+      "message": "{{rule}}: the prompt history was not updated this turn; log the prompt before finishing."
+    }
+  ],
+  "level": "S",
+  "rule_text": "Log every user prompt in the prompt history before the turn ends."
+}

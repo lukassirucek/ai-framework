@@ -1,0 +1,17 @@
+{
+  "id": "browser-chrome-only",
+  "description": "Browse only with the Chrome extension tools.",
+  "guards": [
+    {
+      "id": "browser-chrome-only",
+      "rule": "{{rule}}",
+      "decision": "deny",
+      "message": "{{rule}}: use the Chrome extension, not the built-in browser.",
+      "match": {
+        "tool": "(?i)claude_browser__"
+      }
+    }
+  ],
+  "level": "H",
+  "rule_text": "ALWAYS browse with the Chrome extension, never the built-in browser."
+}

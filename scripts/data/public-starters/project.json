@@ -1,0 +1,16 @@
+{
+  "name": "AI Framework",
+  "slug": "ai-framework",
+  "description": "Lukas's reusable AI project framework: rules, scripts, hooks, memory, history, agent team, skills and release gate. Copy it and run /init-project to start a new project.",
+  "owner": "Lukas",
+  "timezone": "Europe/Prague",
+  "status_subject_prefix": "[AI Framework]",
+  "root_remote": "https://github.com/lukassirucek/ai-framework",
+  "drive_path": "",
+  "drive_folder_id": "",
+  "initialised": "",
+  "initialised_from": "",
+  "leftover_patterns": [],
+  "leftover_scan_skip": [],
+  "drive_share_dir": "share"
+}

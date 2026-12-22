@@ -1,0 +1,21 @@
+{
+  "id": "memory-home",
+  "description": "Memory is written inside the project, never to the tool's home directory.",
+  "guards": [
+    {
+      "id": "memory-home",
+      "rule": "{{rule}}",
+      "decision": "deny",
+      "message": "{{rule}}: write memory inside the project.",
+      "match": {
+        "canon": [
+          "write",
+          "edit"
+        ],
+        "path": "*/.claude/projects/*/memory/*"
+      }
+    }
+  ],
+  "level": "H",
+  "rule_text": "NEVER write memory outside the project; use the project memory folder."
+}

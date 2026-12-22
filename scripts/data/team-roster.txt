@@ -1,0 +1,10 @@
+# Tabs opened by scripts/team-up.sh and targets for scripts/dispatch.sh.
+# One line per tab: <tab title> <agent slug>. Order = tab order.
+Strategy strategist
+Research researcher
+Lead tech-lead
+Web web-dev
+Design ux-visual-designer
+Marketing marketing-seo
+QA qa-tester
+DevOps devops-coordinator

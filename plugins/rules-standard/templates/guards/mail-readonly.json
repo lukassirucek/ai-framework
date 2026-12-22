@@ -1,0 +1,17 @@
+{
+  "id": "mail-readonly",
+  "description": "Mail is read-only: no label, trash or spam changes.",
+  "guards": [
+    {
+      "id": "mail-readonly",
+      "rule": "{{rule}}",
+      "decision": "deny",
+      "message": "{{rule}}: mail is read-only.",
+      "match": {
+        "tool": "(?i)gmail.*(label|trash|spam|delete)"
+      }
+    }
+  ],
+  "level": "H",
+  "rule_text": "NEVER label, trash or mark mail; mail is read-only."
+}

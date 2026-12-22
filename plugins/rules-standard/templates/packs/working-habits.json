@@ -1,0 +1,40 @@
+{
+  "name": "working-habits",
+  "description": "Everyday working conventions: where things go, short answers, no invented facts, no unrequested commits.",
+  "letter": "W",
+  "trigger": "session start, finishing task, decision, blocker, ambiguous",
+  "rules": [
+    {
+      "level": "M",
+      "text": "At session start read the rules, the agent file, the pending handover and the status board."
+    },
+    {
+      "level": "M",
+      "text": "Before finishing a task that touched scripts, knowledge, history or memory, run the rule checker and fix its findings."
+    },
+    {
+      "level": "M",
+      "text": "Record decisions, blockers and progress in their own files, not only in chat."
+    },
+    {
+      "level": "M",
+      "text": "Do not commit or push unless the user asks; prefer small diffs."
+    },
+    {
+      "level": "M",
+      "text": "Lead with the result; when something is ambiguous, ask with the choice dialog instead of an open question."
+    },
+    {
+      "level": "M",
+      "text": "Do not invent facts about the client, prices, numbers or references; ask, or mark them TODO confirm."
+    },
+    {
+      "level": "M",
+      "text": "Keep every file inside the project, including files from global skills; scratch goes in a temporary folder."
+    },
+    {
+      "level": "M",
+      "text": "Write documents in English and site copy natively in the site language, not translated word for word."
+    }
+  ]
+}

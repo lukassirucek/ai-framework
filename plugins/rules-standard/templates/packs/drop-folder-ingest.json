@@ -1,0 +1,44 @@
+{
+  "name": "drop-folder-ingest",
+  "description": "Process batches of files dropped into a shared folder with one fixed procedure and honest reporting.",
+  "letter": "I",
+  "trigger": "exports folder, drop folder, screenshot batch, ingest, inbox files, new files",
+  "rules": [
+    {
+      "level": "M",
+      "text": "Process a batch from the drop folder with one defined procedure: find, read, index, update, publish, report, move, log."
+    },
+    {
+      "level": "M",
+      "text": "New files are everything outside processed folders; the as-of date is the timestamp in the screenshot or file name."
+    },
+    {
+      "level": "M",
+      "text": "Read images yourself with stated confidence; record last four digits only and never a number that is not on screen."
+    },
+    {
+      "level": "M",
+      "text": "A typed import replaces that source's index, so it must list every account of the source."
+    },
+    {
+      "level": "M",
+      "text": "Keep other people's accounts under their own owner, report them separately, and leave them out of the owner's totals."
+    },
+    {
+      "level": "M",
+      "text": "Record promo offers and deadlines as notes only, never as rates and never as advice."
+    },
+    {
+      "level": "M",
+      "text": "Onboard a new source fully in the same run: template, config, notes, mail route, shared memory and rule check."
+    },
+    {
+      "level": "M",
+      "text": "Name every tracked source from the config in each report with balance and valuation date; never use a list typed in a prompt."
+    },
+    {
+      "level": "M",
+      "text": "If the connector cannot move files, do not retry: report the folders with links; never delete, and never claim a move that did not happen."
+    }
+  ]
+}

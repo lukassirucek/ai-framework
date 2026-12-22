@@ -1,0 +1,7 @@
+# Squads for scripts/team-up.sh --squad NAME [--all].
+# Format: <name>: <lead> <core members...> | <on-demand members...>
+review:   strategist researcher | marketing-seo tech-lead
+website:  marketing-seo ux-visual-designer web-dev qa-tester | tech-lead strategist devops-coordinator
+build:    tech-lead web-dev qa-tester | ux-visual-designer devops-coordinator
+brand:    ux-visual-designer marketing-seo strategist | researcher
+release:  qa-tester devops-coordinator | web-dev
