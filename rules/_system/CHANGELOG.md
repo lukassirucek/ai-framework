@@ -21,3 +21,5 @@
 2026-12-26 | add | D7 | client-data-privacy | M | Then also for rules that handle git repositories, and drive folders.
 2026-12-26 | module | - | mail-routing | - | mailbox, inbox, gmail label, email monitoring, forwarding, job mail
 2026-12-26 | add | R5 | core | H | installed guard template inbox-check-readonly
+2026-12-26 | list | - | mailboxes | - | added 1, 1 listed
+2026-12-26 | list | - | watch | - | added 1, 1 listed
