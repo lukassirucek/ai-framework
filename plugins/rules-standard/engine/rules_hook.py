@@ -134,8 +134,6 @@ def _prompt(root: Path, adapter: str, ev, dry_run: bool) -> Decision:
             if trig and re.search(r"(?<!\w)" + re.escape(fold(trig)) + r"(?!\w)", text):
                 lines.append(f"Read {m['file']} before this task.")
                 break
-        if len(lines) == 2:
-            break
     cfg = lib.read_json(root / lib.SYSTEM / "config.json", {})
     for pat in cfg.get("standing_patterns", []):
         if re.search(r"(?<!\w)" + re.escape(fold(pat)) + r"(?!\w)", text):

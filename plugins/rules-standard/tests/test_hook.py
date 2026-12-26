@@ -75,6 +75,18 @@ class TestHook(unittest.TestCase):
         out2, _, _ = self.run_hook("prompt", j(prompt="and another job posting"))
         self.assertEqual(out2, "")
 
+    def test_prompt_names_every_matching_module(self):
+        mp = self.root / "rules/_system/meta.json"
+        meta = lib.read_json(mp)
+        for n in ("alpha", "beta", "gamma"):
+            meta["modules"][n] = {"letter": "X", "file": f"rules/{n}.md", "load": "on-demand", "trigger": n, "budget": 80}
+        lib.write_json(mp, meta)
+        out, _, _ = self.run_hook("prompt", j(prompt="job posting: alpha, beta and gamma. From now on, always do it"))
+        ctx = self.ctx(out)
+        for n in ("jobs", "alpha", "beta", "gamma"):
+            self.assertIn(f"Read rules/{n}.md before this task.", ctx)
+        self.assertIn("Possible new rule", ctx)
+
     def test_sessions_in_one_folder_do_not_share_what_was_read(self):
         def ask(sid):
             return self.run_hook("prompt", j(prompt="review this job posting", session_id=sid))[0]

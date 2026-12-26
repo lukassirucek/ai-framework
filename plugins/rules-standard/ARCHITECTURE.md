@@ -44,7 +44,7 @@ tool event -> adapter.parse -> Event(kind, tool, canon, input, prompt, ...)
            -> adapter.render -> stdout JSON, exit code, stderr
 ```
 - `session-start`: clears this session's record in `state/session-<hash>/` (other sessions in the folder keep theirs; records unused for 14 days are removed); prints at most five lines (review due, mirror drift, lint errors, configured commands).
-- `prompt`: records the turn start; when a module trigger matches, injects "read rules/<module>.md" (at most two modules per prompt, and none that was already read this session); a standing phrase ("always", "from now on", ...) injects a "possible new rule" pointer.
+- `prompt`: records the turn start; when a module trigger matches, injects "read rules/<module>.md" (every matching module, except those already read this session); a standing phrase ("always", "from now on", ...) injects a "possible new rule" pointer.
 - `pre-tool`: evaluates guards (deny > ask > inject > allow); a deny is logged as a violation.
 - `post-tool`: records tools used this turn and module reads (`usage.jsonl`).
 - `stop`: runs checks; blocks once, then logs a violation instead of blocking again.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+2026-12-26. Update a project: copy the plugin folder over the old one, then run `rules.py install upgrade`. From 1.1.0 or older, also run the commands listed under 1.1.1.
+- The prompt reminder names every topic file that matches the prompt and was not read yet this session, not only the first two.
+
 ## 1.1.1
 2026-12-26. Update a project: copy the plugin folder over the old one, then run `rules.py install upgrade` and `rules.py install guard protected-rules`; with the `git-commit` guard also `rules.py install guard git-commit`.
 - `git-commit` also asks when options come before the subcommand (`git -C <path> commit`, `git -c key=value push`). Update an installed copy with `rules.py install guard git-commit`, which now also works for this guard and only adds permission entries.
