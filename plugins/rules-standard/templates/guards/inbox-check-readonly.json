@@ -21,7 +21,7 @@
       "message": "{{rule}}: an inbox check runs only `rules.py inbox` and the prompt log.",
       "match": {
         "canon": "shell",
-        "command": "^(?!python3 [\\w./-]*rules\\.py inbox (start|new|done)( [\\w-]+)*\\s*$|python3 [\\w./-]*prompt-log\\.py summarize [^;&|`$<>\\\\\\n]*$)"
+        "command": "^(?!python3 [\\w./-]*rules\\.py inbox (start|new|done)( [\\w-]+)*\\s*$|python3 [\\w./-]*prompt-log\\.py summarize( ([\\w./:@=,-]+|'[^']*'|\\\"[^\\\"$`\\\\]*\\\"))+\\s*$)"
       },
       "allow_if": {
         "no_session_flag": "inbox/lock"

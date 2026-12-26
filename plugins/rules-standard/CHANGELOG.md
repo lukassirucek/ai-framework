@@ -4,6 +4,7 @@
 - `browser-chrome-only` can be limited to a list of websites, asked at `install init` or passed with `--chrome-sites`. No list: all browsing, as before.
 - `rules.py sites list|add|remove|all` changes those websites after the install.
 - `rules.py watch` (watched senders and subjects), `rules.py inbox`, `/inbox-check` and the `inbox-check-readonly` guard: a read-only inbox check that a scheduled task can run.
+- `rules.py install guard NAME`: replaces an installed guard and its tests by the plugin's current template; `upgrade` leaves guards alone.
 - `rules.py recipients|mailboxes|repos|drives list|add|remove`: per-project lists that the email, repository and Drive packs now point to (`rules/_system/lists.json`).
 
 ## 1.0.0

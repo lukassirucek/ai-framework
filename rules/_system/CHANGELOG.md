@@ -23,3 +23,4 @@
 2026-12-26 | add | R5 | core | H | installed guard template inbox-check-readonly
 2026-12-26 | list | - | mailboxes | - | added 1, 1 listed
 2026-12-26 | list | - | watch | - | added 1, 1 listed
+2026-12-26 | guard | R5 | core | H | guard inbox-check-readonly updated from its template

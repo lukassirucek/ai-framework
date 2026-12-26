@@ -40,7 +40,7 @@ python3 plugins/rules-standard/engine/rules.py install module jobs --letter F --
 Creates `rules/jobs.md`, registers it, and adds its row to the routing table in the core. The hook then tells the agent to read the module when a trigger word appears.
 
 ## Upgrade
-Replace the plugin folder with the new version, then run `rules.py install upgrade` (`--dry-run` first). It rewrites hook commands, the pre-commit hook and the generated mirrors. It never touches `RULES.md`, `rules/*.md` or the data JSON.
+Replace the plugin folder with the new version, then run `rules.py install upgrade` (`--dry-run` first). It rewrites hook commands, the pre-commit hook and the generated mirrors. It never touches `RULES.md`, `rules/*.md` or the data JSON. When the CHANGELOG names a changed guard, update the installed one with `rules.py install guard NAME`: it shows the diff, asks, and replaces that guard and its tests by the current template (your own edits to them are lost; the rule text and other guards stay).
 
 ## Remove
 Delete the entries whose command contains `rules.py hook` from the three settings files (Antigravity: the `rules-standard` block in `.agents/hooks.json`), delete `.githooks/pre-commit` if it is ours, and delete the plugin folder. Your rules stay as plain Markdown.

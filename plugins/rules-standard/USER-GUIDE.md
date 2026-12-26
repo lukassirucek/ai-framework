@@ -81,7 +81,7 @@ A new session prints `REVIEW DUE` after 30 days or 20 rule changes since the las
 - `rules.py find TERM...`: ranked, accent-insensitive search.
 - `rules.py export [--plan free|paid | --limit N] [--write]`: ChatGPT custom-instructions text and project file (no hooks there); see INSTALL.md.
 - `rules.py hook <claude|gemini|antigravity|codex> <session-start|prompt|pre-tool|post-tool|stop>`: what the tools call; add `--dry-run` to test without side effects.
-- `rules.py install init|upgrade|module|pack`: see INSTALL.md (`pack --list` shows the ready-made rule packs).
+- `rules.py install init|upgrade|guard|module|pack`: see INSTALL.md (`pack --list` shows the ready-made rule packs).
 
 ## Files in your project
 `RULES.md`, `rules/*.md`, `rules/_system/{meta,guards,checks,config,lists}.json`, `CHANGELOG.md` (one line per change), `violations.jsonl`, `usage.jsonl`, `tests/`, `reviews/`, and `state/` (per-session scratch, safe to delete).

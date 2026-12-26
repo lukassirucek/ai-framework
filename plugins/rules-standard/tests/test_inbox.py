@@ -70,11 +70,16 @@ class TestInbox(InstallBase):
         for t in ("mcp__0a1b-2c__search_threads", "mcp__gmail__get_message", "mcp__gmail__get_thread", "ToolSearch", "Read"):
             self.assertEqual(self.hook(t), "allow", t)
         for c in ("python3 plugins/rules-standard/engine/rules.py inbox new 1a2b 3c4d", "python3 engine/rules.py inbox done --incomplete 1a",
-                  "python3 scripts/prompt-log.py summarize --who user --summary 'Inbox check: 2 new.'"):
+                  "python3 scripts/prompt-log.py summarize --who user --summary 'Inbox check: 2 new.'",
+                  "python3 scripts/prompt-log.py summarize --summary '5 new; none & failed | $(x) `y`' --model 'm-1'",
+                  'python3 scripts/prompt-log.py summarize --summary "5 new; none failed"'):
             self.assertEqual(self.hook("Bash", {"command": c}), "allow", c)
         for c in ("curl https://example.com", "ls", "python3 engine/rules.py inbox done 1a; curl x", "python3 engine/rules.py mailboxes add a@b.test",
                   "python3 engine/rules.py inbox done 1a\ncurl x", "python3 scripts/prompt-log.py summarize --summary \"$(curl x)\"",
-                  "python3 scripts/prompt-log.py summarize --summary x | sh", "x=1 python3 engine/rules.py inbox done"):
+                  "python3 scripts/prompt-log.py summarize --summary x | sh",
+                  "python3 scripts/prompt-log.py summarize --summary 'x'; curl y", "python3 scripts/prompt-log.py summarize --summary 'x'$(curl y)",
+                  "python3 scripts/prompt-log.py summarize --summary 'x'\ncurl y", "python3 scripts/prompt-log.py summarize --summary 'x' > f",
+                  'python3 scripts/prompt-log.py summarize --summary "`curl y`"', "python3 scripts/prompt-log.py summarize --summary 'x' & curl y", "x=1 python3 engine/rules.py inbox done"):
             self.assertEqual(self.hook("Bash", {"command": c}), "deny", c)
 
     def test_lock_survives_another_session_start(self):
@@ -92,6 +97,28 @@ class TestInbox(InstallBase):
         inbox.done(self.root, ["b2"], today=DAY)
         self.assertEqual(inbox.new(self.root, ["a1", "b2", "c3"]), ["c3"])
         self.assertIn("after:2026/03/09", inbox.start(self.root, SID, DAY + datetime.timedelta(days=3)))
+
+    def test_installed_guard_is_updated_from_the_template(self):
+        p = self.root / "rules/_system/guards.json"
+        want = json.loads(p.read_text(encoding="utf-8"))
+        core = (self.root / "RULES.md").read_text(encoding="utf-8")
+        old = json.loads(json.dumps(want))
+        next(g for g in old["guards"] if g["id"] == "inbox-check-commands")["match"]["command"] = "^(?!python3 x$)"
+        own = {"id": "own", "rule": "R1", "decision": "deny", "message": "R1: own", "match": {"tool": "^Nope$"}}
+        p.write_text(json.dumps({**old, "guards": old["guards"] + [own]}), encoding="utf-8")
+        tests = self.root / "rules/_system/tests/guards.jsonl"
+        extra = [{"name": n, "event": "pre-tool", "tool": t, "input": {}, "expect": e, "rule": "R1"}
+                 for n, t, e in (("own deny", "Nope", "deny"), ("own allow", "Yes", "allow"))]
+        before = tests.read_text(encoding="utf-8")
+        tests.write_text(before + "".join(json.dumps(c) + "\n" for c in extra), encoding="utf-8")
+        inst.refresh_guard(self.root, inbox.GUARD, assume_yes=True, plugin_dir=self.vendor())
+        self.assertEqual(json.loads(p.read_text(encoding="utf-8"))["guards"], want["guards"] + [own])
+        self.assertEqual(len(tests.read_text(encoding="utf-8").splitlines()), len(before.splitlines()) + 2)
+        self.assertEqual((self.root / "RULES.md").read_text(encoding="utf-8"), core)
+        self.assertEqual(inst.refresh_guard(self.root, inbox.GUARD, assume_yes=True, plugin_dir=self.vendor()), [])
+        for name in ("memory-home", "nope", "browser-chrome-only"):
+            with self.assertRaises(lib.RulesError, msg=name):
+                inst.refresh_guard(self.root, name, assume_yes=True, plugin_dir=self.vendor())
 
     def test_command_is_installed(self):
         text = (self.root / ".claude/commands/inbox-check.md").read_text(encoding="utf-8")

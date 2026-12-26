@@ -402,6 +402,34 @@ def _install_guard(stg: Path, plugin: Path, name: str, tools: list[str] | None =
         tp.write_text(old + cases, encoding="utf-8")
 
 
+def _refresh_guard(stg: Path, plugin: Path, name: str) -> None:
+    """Replace an installed guard and its test cases by the plugin's current template; rule ID and rule text stay."""
+    if not (plugin / TEMPLATES / "guards" / f"{name}.json").exists():
+        raise lib.RulesError(f"unknown guard template '{name}'")
+    sysdir = stg / lib.SYSTEM
+    data = lib.read_json(sysdir / "guards.json")
+    rid = next((g.get("rule") for g in data["guards"] if g.get("id") == name), None)
+    if not rid:
+        raise lib.RulesError(f"{name} is not installed; run: rules.py install init --guards {name}")
+    tpl = fill_guard(plugin, name, rid, [])
+    if "with_sites" in tpl or any(g.get("type") == "permission" for g in tpl["guards"]):
+        raise lib.RulesError(f"{name} holds project settings and cannot be replaced by the template")
+    ids = {g["id"] for g in tpl["guards"]}
+    at = next(i for i, g in enumerate(data["guards"]) if g.get("id") in ids)
+    rest = [g for g in data["guards"] if g.get("id") not in ids]
+    new = rest[:at] + tpl["guards"] + rest[at:]
+    cases = [json.loads(x) for x in guard_cases(plugin, name, rid, []).splitlines() if x.strip()]
+    names = {c["name"] for c in cases}
+    tp = sysdir / "tests" / "guards.jsonl"
+    old = [json.loads(x) for x in tp.read_text(encoding="utf-8").splitlines() if x.strip()] if tp.exists() else []
+    kept = [c for c in old if not (c.get("rule") == rid and c.get("name") in names)]
+    if new == data["guards"] and all(c in old for c in cases):
+        return
+    lib.write_json(sysdir / "guards.json", {**data, "guards": new})
+    tp.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in kept + cases), encoding="utf-8")
+    _changelog(stg, "guard", rid, "core", "H", f"guard {name} updated from its template")
+
+
 def _claude_assets(stg: Path, root: Path, plugin: Path) -> None:
     """Make the skill and slash commands visible to Claude Code: copies with <plugin> replaced by the real path."""
     how, path = _plugin_path(root, plugin)
@@ -480,7 +508,7 @@ def _commit(stg: Path, root: Path, rels: list[str]) -> None:
 
 
 def _run(root: Path, tools: list[str], guards: list[str], plugin: Path, create_data: bool, dry_run: bool,
-         assume_yes: bool, sites: list[str] | None = None) -> list[str]:
+         assume_yes: bool, sites: list[str] | None = None, refresh: str | None = None) -> list[str]:
     root = Path(root)
     bad = [t for t in tools if t not in NAMES]
     if bad:
@@ -494,6 +522,8 @@ def _run(root: Path, tools: list[str], guards: list[str], plugin: Path, create_d
             _init_data(stg, plugin, tools)
             for g in guards:
                 _install_guard(stg, plugin, g, tools, sites)
+            if refresh:
+                _refresh_guard(stg, plugin, refresh)
         _wire_hooks(stg, root, plugin, tools)
         if "claude" in tools:
             _claude_assets(stg, root, plugin)
@@ -544,6 +574,15 @@ def upgrade(root: Path, dry_run: bool = False, assume_yes: bool = False, plugin_
     if not tools:
         raise lib.RulesError("no installed hooks found; run: rules.py install init")
     return _run(root, tools, [], Path(plugin_dir or PLUGIN), False, dry_run, assume_yes)
+
+
+def refresh_guard(root: Path, name: str, dry_run: bool = False, assume_yes: bool = False,
+                  plugin_dir: Path | None = None) -> list[str]:
+    root = Path(root)
+    tools = [t for t in NAMES if _has_our_hooks(root, t)]
+    if not tools:
+        raise lib.RulesError("no installed hooks found; run: rules.py install init")
+    return _run(root, tools, [], Path(plugin_dir or PLUGIN), True, dry_run, assume_yes, refresh=name)
 
 
 def new_module(root: Path, name: str, letter: str, trigger: str, load: str = "on-demand", budget: int = 80,
@@ -675,8 +714,10 @@ def _ask_sites(root: Path, assume_yes: bool) -> list[str] | None:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="rules.py install")
     sub = ap.add_subparsers(dest="cmd")
-    for name in ("init", "upgrade"):
+    for name in ("init", "upgrade", "guard"):
         p = sub.add_parser(name)
+        if name == "guard":
+            p.add_argument("name", help="installed guard to replace by the plugin's current template")
         p.add_argument("--root")
         p.add_argument("--dry-run", action="store_true")
         p.add_argument("--yes", action="store_true")
@@ -728,6 +769,8 @@ def main(argv: list[str]) -> int:
             if sites is None and CHROME_GUARD in (guards or []):
                 sites = _ask_sites(root, a.yes)
             diffs = init(root, tools, guards, a.dry_run, a.yes, chrome_sites=sites)
+        elif a.cmd == "guard":
+            diffs = refresh_guard(root, a.name, a.dry_run, a.yes)
         else:
             diffs = upgrade(root, a.dry_run, a.yes)
     except lib.RulesError as e:
