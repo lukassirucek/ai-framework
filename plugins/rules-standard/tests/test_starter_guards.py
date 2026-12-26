@@ -83,6 +83,35 @@ class TestStarterGuards(unittest.TestCase):
                     "python3 rules.py lint\necho y > RULES.md"):
             self.assertEqual(self.sh(cmd), "deny", cmd)
 
+    def test_protected_allows_the_prompt_log_whatever_the_prompt_says(self):
+        log = "python3 scripts/prompt-log.py summarize --who user "
+        for cmd in (log + '--prompt "install the rules plugin" --summary "done" --model "claude-opus-5-6[1m]"',
+                    log + "--prompt 'edit RULES.md; then rm rules/jobs.md > x & y | z $(a) `b`' --summary 'x'",
+                    log + '--prompt "first line\n* the rules (CLAUDE.md) > `x`" --summary x'.replace("`", "\\`"),
+                    log + '--prompt "he said \\"rules\\" for \\$5" --summary x',
+                    log + "--prompt 'the plugin'\\''s rules' --summary x",
+                    log + "\\\n  --prompt 'rules' \\\n  --summary 'x'\n",
+                    log + "--prompt 'delete rules/_system/.bootstrap' --summary x",
+                    "python3 /p/x/scripts/prompt-log.py add --prompt 'rules'",
+                    'python3 "/p/my dir/scripts/prompt-log.py" exchange --to a --from b --prompt \'rules\' --response @.tmp/r.md'):
+            self.assertEqual(self.sh(cmd), "none", cmd)
+
+    def test_protected_blocks_writes_around_the_prompt_log(self):
+        log = "python3 scripts/prompt-log.py summarize --prompt 'x' --summary 'y'"
+        for cmd in (log + "; echo y > RULES.md", log + " && rm rules/jobs.md", log + " | tee RULES.md",
+                    log + " > RULES.md", log + "\necho y > RULES.md", log + " & rm RULES.md",
+                    log + ' --model "$(echo y > RULES.md)"', log + ' --model "`echo y > RULES.md`"',
+                    log + " $(echo y > RULES.md)", log + " <(echo y > RULES.md)",
+                    log + ' --model "a\\\\"; echo y > RULES.md; echo "b"',
+                    log + " --model 'a\\'; echo y > RULES.md; echo 'b'",
+                    log + " --model $'a\\'; echo y > RULES.md; echo 'b'",
+                    log + " *(e:'rm RULES.md':)",
+                    log + "; touch rules/_system/.bootstrap",
+                    "echo y > RULES.md; " + log, "python3 -c \"open('RULES.md','w')\" scripts/prompt-log.py add",
+                    "python3 other.py prompt-log.py add --prompt 'RULES.md'",
+                    "python3 scripts/prompt-log.py backfill-model RULES.md"):
+            self.assertEqual(self.sh(cmd), "deny", cmd)
+
     def test_protected_blocks_bootstrap_creation(self):
         for cmd in ("touch rules/_system/.bootstrap", ": > rules/_system/.bootstrap", "echo 1 > .bootstrap",
                     "python3 rules.py add x; touch .bootstrap"):

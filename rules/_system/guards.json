@@ -27,7 +27,8 @@
     },
     {
       "allow_if": {
-        "command_regex": "python3 (\\\"[^\\\"$`\\\\]*rules\\.py\\\"|[^\\s\\\"'();&|<>$`\\\\]*rules\\.py) (add|edit|merge|move|retire|promote|demote|violation|review|sync|install|lint|find|test)( ([^;&|<>$`\\n'\\\"]|'[^'\\n]*'|\\\"[^\\\"$`\\\\\\n]*\\\")*)?"
+        "command_regex": "python3 (\\\"[^\\\"$`\\\\]*rules\\.py\\\"|[^\\s\\\"'();&|<>$`\\\\]*rules\\.py) (add|edit|merge|move|retire|promote|demote|violation|review|sync|install|lint|find|test)( ([^;&|<>$`\\n'\\\"]|'[^'\\n]*'|\\\"[^\\\"$`\\\\\\n]*\\\")*)?",
+        "harmless": "RULES\\.md|(?<![\\w.-])rules(?![\\w.-])|CLAUDE\\.md|\\.gemini/settings\\.json|\\.agents\\b|\\.claude/settings(\\.local)?\\.json|\\.githooks\\b|history/prompts-user|core\\.hooksPath|\\.bootstrap"
       },
       "critical": true,
       "decision": "deny",
@@ -41,7 +42,8 @@
     },
     {
       "allow_if": {
-        "command_regex": "python3 (\\\"[^\\\"$`\\\\]*rules\\.py\\\"|[^\\s\\\"'();&|<>$`\\\\]*rules\\.py) (add|edit|merge|move|retire|promote|demote|violation|review|sync|install|lint|find|test)( ([^;&|<>$`\\n'\\\"]|'[^'\\n]*'|\\\"[^\\\"$`\\\\\\n]*\\\")*)?"
+        "command_regex": "python3 (\\\"[^\\\"$`\\\\]*rules\\.py\\\"|[^\\s\\\"'();&|<>$`\\\\]*rules\\.py) (add|edit|merge|move|retire|promote|demote|violation|review|sync|install|lint|find|test)( ([^;&|<>$`\\n'\\\"]|'[^'\\n]*'|\\\"[^\\\"$`\\\\\\n]*\\\")*)?",
+        "harmless": "RULES\\.md|(?<![\\w.-])rules(?![\\w.-])|CLAUDE\\.md|\\.gemini/settings\\.json|\\.agents\\b|\\.claude/settings(\\.local)?\\.json|\\.githooks\\b|history/prompts-user|core\\.hooksPath|\\.bootstrap"
       },
       "critical": true,
       "decision": "deny",

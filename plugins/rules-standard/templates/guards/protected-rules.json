@@ -38,7 +38,8 @@
         "command": "(?is)^(?=.*(RULES\\.md|(?<![\\w.-])rules(?![\\w.-])|CLAUDE\\.md|\\.gemini/settings\\.json|\\.agents\\b|\\.claude/settings(\\.local)?\\.json|\\.githooks\\b|history/prompts-user|core\\.hooksPath))(?=.*(>|\\btee\\b|\\bsed\\b|\\bperl\\b|\\bpython3?\\b|\\bnode\\b|\\bruby\\b|\\b(mv|cp|rm|rmdir|truncate|dd|ln|install|touch|chmod|chown|patch|ed|ex)\\b|\\bgit +(checkout|restore|reset|clean|stash|config)\\b))"
       },
       "allow_if": {
-        "command_regex": "python3 (\\\"[^\\\"$`\\\\]*rules\\.py\\\"|[^\\s\\\"'();&|<>$`\\\\]*rules\\.py) (add|edit|merge|move|retire|promote|demote|violation|review|sync|install|lint|find|test)( ([^;&|<>$`\\n'\\\"]|'[^'\\n]*'|\\\"[^\\\"$`\\\\\\n]*\\\")*)?"
+        "command_regex": "python3 (\\\"[^\\\"$`\\\\]*rules\\.py\\\"|[^\\s\\\"'();&|<>$`\\\\]*rules\\.py) (add|edit|merge|move|retire|promote|demote|violation|review|sync|install|lint|find|test)( ([^;&|<>$`\\n'\\\"]|'[^'\\n]*'|\\\"[^\\\"$`\\\\\\n]*\\\")*)?",
+        "harmless": "RULES\\.md|(?<![\\w.-])rules(?![\\w.-])|CLAUDE\\.md|\\.gemini/settings\\.json|\\.agents\\b|\\.claude/settings(\\.local)?\\.json|\\.githooks\\b|history/prompts-user|core\\.hooksPath|\\.bootstrap"
       }
     },
     {
@@ -52,7 +53,8 @@
         "command": "\\.bootstrap"
       },
       "allow_if": {
-        "command_regex": "python3 (\\\"[^\\\"$`\\\\]*rules\\.py\\\"|[^\\s\\\"'();&|<>$`\\\\]*rules\\.py) (add|edit|merge|move|retire|promote|demote|violation|review|sync|install|lint|find|test)( ([^;&|<>$`\\n'\\\"]|'[^'\\n]*'|\\\"[^\\\"$`\\\\\\n]*\\\")*)?"
+        "command_regex": "python3 (\\\"[^\\\"$`\\\\]*rules\\.py\\\"|[^\\s\\\"'();&|<>$`\\\\]*rules\\.py) (add|edit|merge|move|retire|promote|demote|violation|review|sync|install|lint|find|test)( ([^;&|<>$`\\n'\\\"]|'[^'\\n]*'|\\\"[^\\\"$`\\\\\\n]*\\\")*)?",
+        "harmless": "RULES\\.md|(?<![\\w.-])rules(?![\\w.-])|CLAUDE\\.md|\\.gemini/settings\\.json|\\.agents\\b|\\.claude/settings(\\.local)?\\.json|\\.githooks\\b|history/prompts-user|core\\.hooksPath|\\.bootstrap"
       }
     }
   ],

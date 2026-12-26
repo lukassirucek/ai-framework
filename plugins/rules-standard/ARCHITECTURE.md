@@ -51,7 +51,7 @@ Errors are logged to `state/hook-errors.log` and exit 0. A critical guard that c
 
 ## Data files
 - `meta.json`: modules (letter, file, load, trigger, budget) and per-rule metadata (home, level, enforcer, status, origin quote, why, last_reviewed, related).
-- `guards.json`: `{id, rule, match{tool,canon,input,command,path}, decision, message, critical?, allow_if{script|flag|command_regex}} (a passed allow_if means the guard does not fire; it never auto-approves)` or `{type: permission, ask|deny}`; messages start with the rule ID.
+- `guards.json`: `{id, rule, match{tool,canon,input,command,path}, decision, message, critical?, allow_if{script|flag|command_regex|harmless}} (`harmless`: regex of protected names; passes when `rules_shell` can show that no command of the line writes them; a passed allow_if means the guard does not fire; it never auto-approves)` or `{type: permission, ask|deny}`; messages start with the rule ID.
 - `checks.json`: `{id, rule, if_changed, unless_changed, if_used_tool, run, message}`.
 - `config.json`: history glob, mirrors, session-start commands, standing phrases.
 - `lists.json`: `{recipients, mailboxes, watch, repos, drives}`, each a list of strings; may hold private addresses.

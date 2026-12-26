@@ -5,6 +5,7 @@
 - `rules.py sites list|add|remove|all` changes those websites after the install.
 - `rules.py watch` (watched senders and subjects), `rules.py inbox`, `/inbox-check` and the `inbox-check-readonly` guard: a read-only inbox check that a scheduled task can run.
 - `rules.py install guard NAME`: replaces an installed guard and its tests by the plugin's current template; `upgrade` leaves guards alone.
+- `protected-rules` judges each command of a line instead of its words: prompt log, handover, knowledge and status scripts, commit messages, plain reads and unrelated neighbours pass even when their text mentions the rules (`engine/rules_shell.py`, guard option `allow_if.harmless`). Writes to protected files, and anything it cannot read for certain, stay blocked. Update an installed copy with `rules.py install guard protected-rules`.
 - `rules.py recipients|mailboxes|repos|drives list|add|remove`: per-project lists that the email, repository and Drive packs now point to (`rules/_system/lists.json`).
 
 ## 1.0.0

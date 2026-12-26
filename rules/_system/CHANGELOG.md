@@ -24,3 +24,6 @@
 2026-12-26 | list | - | mailboxes | - | added 1, 1 listed
 2026-12-26 | list | - | watch | - | added 1, 1 listed
 2026-12-26 | guard | R5 | core | H | guard inbox-check-readonly updated from its template
+2026-12-26 | list | - | recipients | - | added 1, 1 listed
+2026-12-26 | guard | R1 | core | H | guard protected-rules updated from its template
+2026-12-26 | guard | R1 | core | H | guard protected-rules updated from its template

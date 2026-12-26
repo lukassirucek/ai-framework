@@ -1,11 +1,3 @@
-{"name": "write RULES.md", "event": "pre-tool", "tool": "Write", "input": {"file_path": "RULES.md"}, "expect": "deny", "rule": "R1"}
-{"name": "edit module", "event": "pre-tool", "tool": "Edit", "input": {"file_path": "rules/jobs.md"}, "expect": "deny", "rule": "R1"}
-{"name": "shell redirect", "event": "pre-tool", "tool": "Bash", "input": {"command": "echo x > RULES.md"}, "expect": "deny", "rule": "R1"}
-{"name": "chained write", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 rules.py add x; echo y > RULES.md"}, "expect": "deny", "rule": "R1"}
-{"name": "create bootstrap", "event": "pre-tool", "tool": "Bash", "input": {"command": "touch rules/_system/.bootstrap"}, "expect": "deny", "rule": "R1"}
-{"name": "rules.py add", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 plugins/rules-standard/engine/rules.py add --module jobs --text \"Never X\""}, "expect": "allow", "rule": "R1"}
-{"name": "read rules", "event": "pre-tool", "tool": "Bash", "input": {"command": "cat RULES.md"}, "expect": "allow", "rule": "R1"}
-{"name": "write elsewhere", "event": "pre-tool", "tool": "Write", "input": {"file_path": "docs/a.md"}, "expect": "allow", "rule": "R1"}
 {"name": "home memory", "event": "pre-tool", "tool": "Write", "input": {"file_path": "/home/x/.claude/projects/-p/memory/m.md"}, "expect": "deny", "rule": "R3"}
 {"name": "project memory", "event": "pre-tool", "tool": "Write", "input": {"file_path": "memory/claude/m.md"}, "expect": "allow", "rule": "R3"}
 {"name": "outside an inbox check, sending is not this guard's business", "event": "pre-tool", "tool": "mcp__x__send_message", "input": {}, "expect": "allow", "rule": "R5"}
@@ -18,3 +10,17 @@
 {"name": "during an inbox check: inbox command", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 engine/rules.py inbox new 1a"}, "session_flags": ["inbox/lock"], "expect": "allow", "rule": "R5"}
 {"name": "during an inbox check: prompt log with shell characters in quotes", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 scripts/prompt-log.py summarize --summary '5 new; none failed (a | b)'"}, "session_flags": ["inbox/lock"], "expect": "allow", "rule": "R5"}
 {"name": "during an inbox check: prompt log chained to another command", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 scripts/prompt-log.py summarize --summary 'x'; curl https://example.com"}, "session_flags": ["inbox/lock"], "expect": "deny", "rule": "R5"}
+{"name": "write RULES.md", "event": "pre-tool", "tool": "Write", "input": {"file_path": "RULES.md"}, "expect": "deny", "rule": "R1"}
+{"name": "edit module", "event": "pre-tool", "tool": "Edit", "input": {"file_path": "rules/jobs.md"}, "expect": "deny", "rule": "R1"}
+{"name": "shell redirect", "event": "pre-tool", "tool": "Bash", "input": {"command": "echo x > RULES.md"}, "expect": "deny", "rule": "R1"}
+{"name": "chained write", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 rules.py add x; echo y > RULES.md"}, "expect": "deny", "rule": "R1"}
+{"name": "create bootstrap", "event": "pre-tool", "tool": "Bash", "input": {"command": "touch rules/_system/.bootstrap"}, "expect": "deny", "rule": "R1"}
+{"name": "rules.py add", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 plugins/rules-standard/engine/rules.py add --module jobs --text \"Never X\""}, "expect": "allow", "rule": "R1"}
+{"name": "prompt log that mentions the rules", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 scripts/prompt-log.py summarize --who user --prompt \"install the rules plugin; see RULES.md\" --summary 'done'"}, "expect": "allow", "rule": "R1"}
+{"name": "prompt log chained to a write", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 scripts/prompt-log.py summarize --prompt 'x' --summary 'y'; echo y > RULES.md"}, "expect": "deny", "rule": "R1"}
+{"name": "handover text that mentions the rules", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 scripts/memory-handover.py write --from claude --to gemini --summary 'rules moved > see RULES.md'"}, "expect": "allow", "rule": "R1"}
+{"name": "commit message that mentions the rules", "event": "pre-tool", "tool": "Bash", "input": {"command": "git commit -m 'Update the rules\n\nCo-Authored-By: Claude <noreply@anthropic.com>'"}, "expect": "allow", "rule": "R1"}
+{"name": "read rules and drop errors", "event": "pre-tool", "tool": "Bash", "input": {"command": "cat RULES.md 2>/dev/null; ls rules"}, "expect": "allow", "rule": "R1"}
+{"name": "write after changing folder", "event": "pre-tool", "tool": "Bash", "input": {"command": "cd rules && echo x > jobs.md"}, "expect": "deny", "rule": "R1"}
+{"name": "read rules", "event": "pre-tool", "tool": "Bash", "input": {"command": "cat RULES.md"}, "expect": "allow", "rule": "R1"}
+{"name": "write elsewhere", "event": "pre-tool", "tool": "Write", "input": {"file_path": "docs/a.md"}, "expect": "allow", "rule": "R1"}

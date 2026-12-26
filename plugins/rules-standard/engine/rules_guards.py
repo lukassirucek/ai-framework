@@ -65,8 +65,17 @@ def _allowed(g: dict, e: Event, root: Path) -> bool:
     a = g.get("allow_if")
     if not a:
         return False
-    if "command_regex" in a:
-        return re.fullmatch(a["command_regex"], command_of(e)) is not None
+    if "harmless" in a or "command_regex" in a:       # either one is enough
+        if "command_regex" in a and re.fullmatch(a["command_regex"], command_of(e)):
+            return True
+        if "harmless" not in a:
+            return False
+        import rules_shell
+        cwd = Path(e.cwd) if e.cwd and Path(e.cwd).is_absolute() else root
+        try:
+            return rules_shell.harmless(command_of(e), a["harmless"], cwd)
+        except (OSError, ValueError, RuntimeError):   # a path that cannot be resolved: no exemption
+            return False
     if "flag" in a:
         return (root / lib.SYSTEM / "state" / a["flag"]).exists()
     if "no_session_flag" in a:                        # the guard applies only in a session that set this flag
