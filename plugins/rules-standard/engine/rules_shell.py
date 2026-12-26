@@ -31,8 +31,9 @@ READERS = {"cat", "head", "tail", "grep", "egrep", "fgrep", "ls", "wc", "diff", 
 RUNNERS = {"xargs", "eval", "source", ".", "sh", "bash", "zsh", "exec", "env", "command", "builtin", "read"}
 GIT_READ = {"status", "log", "diff", "show", "ls-files", "grep", "blame", "rev-parse", "describe", "shortlog", "ls-tree",
             "merge-base", "check-ignore"}
+GIT_NOTES = ("/.git/info/attributes", "/.git/info/exclude")     # local notes about files; the rest of .git can run things
 RULES_CMDS = {"add", "edit", "merge", "move", "retire", "promote", "demote", "violation", "review", "sync", "install", "lint",
-              "find", "test", "settings"}
+              "find", "test", "settings", "block"}
 SCRIPTS = {"prompt-log.py": {"add", "summarize", "exchange", "show", "path"},          # scripts that write only their own files
            "memory-handover.py": {"write", "status", "read", "ack"},
            "status-email.py": {"show", "check", "subject", "to", "due", "mark-sent"},
@@ -208,6 +209,16 @@ def _script_ok(args: list[_Word]) -> bool:
     return True
 
 
+def _config_read(rest: list[str]) -> bool:
+    """git config that only prints: a list, --get KEY, get KEY, or one key without a value."""
+    rest = [a for a in rest if a not in ("--local", "--global", "--system", "--worktree", "--show-origin", "--show-scope")]
+    if rest in (["--list"], ["-l"], ["list"]):
+        return True
+    if len(rest) == 2 and rest[0] in ("--get", "--get-all", "--get-regexp", "get"):
+        rest = rest[1:]
+    return len(rest) == 1 and re.fullmatch(r"\w[\w-]*\.[\w.-]+", rest[0]) is not None
+
+
 def _git_ok(args: list[_Word]) -> bool:
     if len(args) > 2 and args[0].text == "-C" and args[1].literal:
         args = args[2:]
@@ -216,6 +227,8 @@ def _git_ok(args: list[_Word]) -> bool:
     sub, rest = args[0].text, [w.text for w in args[1:]]
     if sub in ("commit", "add"):
         return True
+    if sub == "config":
+        return _config_read(rest)
     if sub == "push":
         return all(re.fullmatch(r"[\w./-]+", a) and not a.startswith(("--re", "--e")) for a in rest)
     return sub in GIT_READ and not any(a.startswith(("--ou", "--op", "--ext", "--textconv")) or
@@ -288,7 +301,7 @@ def harmless(command: str, protected: str, cwd: Path) -> bool:
         if path == "/dev/null":
             return True
         real = [str((b / path).resolve()) for b in bases]
-        return not any(names.search(r) or "/.git/" in r for r in real)
+        return not any(names.search(r) or ("/.git/" in r and not r.endswith(GIT_NOTES)) for r in real)
 
     def is_dir(path: str) -> bool:
         return path.endswith("/") or any((b / path).is_dir() for b in bases)

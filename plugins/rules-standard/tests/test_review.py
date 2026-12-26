@@ -77,6 +77,25 @@ class TestProposals(ReviewBase):
         self.assertIn(("CAN-HOOK", "F3"), t)
         self.assertNotIn(("CAN-HOOK", "F1"), t)
 
+    def test_CAN_HOOK_needs_a_tool_or_a_forbidden_action_not_a_common_word(self):
+        flagged = ("NEVER commit in any repo unless asked.", "Agents do not use `SKIP_GATE` or `--no-verify`.",
+                   "Use the Write tool only in `.tmp/`.", "Read mail with mcp__mail only.")
+        plain = ("Scripts that write outside the project default to dry run.", "Write docs in English first.",
+                 "Do not edit tests to turn red green.", "Edit the board after each task.",
+                 "After the WebFetch hook saves a page, add a title.", "Deletes only in its folder; the Bash hook enforces it.",
+                 "When asked, run `handover.py write --from x`.")
+        for n, text in enumerate(flagged + plain, start=10):
+            self.add_rule(f"F{n}", "M", "jobs", text)
+        got = {rule for kind, rule in self.types() if kind == "CAN-HOOK"}
+        self.assertEqual(got, {f"F{n}" for n in range(10, 10 + len(flagged))})
+
+    def test_CAN_HOOK_skips_a_rule_that_has_a_guard(self):
+        self.add_rule("F2", "C", "jobs", "NEVER commit without approval.")
+        guards = lib.read_json(self.sysdir / "guards.json")
+        guards["guards"].append({"id": "x", "rule": "F2", "type": "permission", "ask": ["Bash(git commit*)"]})
+        lib.write_json(self.sysdir / "guards.json", guards)
+        self.assertNotIn(("CAN-HOOK", "F2"), self.types())
+
     def test_proposal_DEMOTE(self):
         self.assertNotIn(("DEMOTE", "R1"), self.types())
         self.set_meta("R1", added=ago(120))

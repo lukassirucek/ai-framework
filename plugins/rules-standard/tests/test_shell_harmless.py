@@ -35,6 +35,10 @@ ALLOWED = [
     "python3 -m unittest discover -s tests; ls rules", "mkdir -p .tmp && cat RULES.md",
     "cat >> docs/notes.md <<'EOF'\nsee RULES.md\nEOF",
     "python3 plugins/rules-standard/engine/rules.py add --module rules/jobs.md --text 'x; y'; ls",
+    # reading git settings, and git's own notes about files
+    "cat .githooks/pre-commit; git config core.hooksPath", "git config --local --get core.hooksPath", "git config --list; ls rules",
+    "git config get core.hooksPath",
+    "echo 'history/*.md merge=union' >> .git/info/attributes; git merge --no-edit origin/main; git show HEAD:history/prompts-user-1.md | grep -c x",
 ]
 
 BLOCKED = [
@@ -48,7 +52,10 @@ BLOCKED = [
     "cat x > RULES.md", "cat x >RULES.md", "cat x >| RULES.md", "cat x >! RULES.md", "cat x &> RULES.md", "cat x >& RULES.md",
     "cat x 2> RULES.md", "echo x > rules.md", "echo x > 'RULES.md'", "echo x > \"$PWD/RULES.md\"", "echo x > R*S.md; cat RULES.md",
     "echo x > ./docs/../RULES.md", "echo x <> RULES.md", "cat >> rules/jobs.md <<'EOF'\nx\nEOF",
-    "echo core.hooksPath=/tmp > .git/config",
+    "echo core.hooksPath=/tmp > .git/config", "echo x > .git/hooks/pre-commit; ls rules", "echo x > .git/info/../config; ls rules",
+    "git config core.hooksPath /tmp", "git config --unset core.hooksPath", "git config --local core.hooksPath ''",
+    "git config set core.hooksPath x", "git config unset core.hooksPath",
+    "git config --get core.hooksPath --unset", "git config --list --add core.hooksPath x", "git config $X core.hooksPath",
     # through a changed folder or a variable
     "cd rules && echo x > jobs.md", "cd rules; rm jobs.md", "cd rules/_system && python3 fix.py", "cd docs; cd ../rules; echo x > a.md",
     "F=RULES.md; rm $F", "for f in rules/*; do rm $f; done", "echo RULES.md | xargs rm", "ls rules; xargs rm < list",

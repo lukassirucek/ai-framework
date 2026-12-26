@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+2026-12-26. Update a project: copy the plugin folder over the old one, then run `rules.py install upgrade` and `rules.py install guard protected-rules`.
+- `rules.py block RULE --draft FILE --ok "..."`: gives an existing rule its own guard from a tested draft, after the user's yes, instead of a hand edit of `guards.json`.
 - `browser-chrome-only` can be limited to a list of websites, asked at `install init` or passed with `--chrome-sites`. No list: all browsing, as before.
 - `rules.py sites list|add|remove|all` changes those websites after the install.
 - `rules.py watch` (watched senders and subjects), `rules.py inbox`, `/inbox-check` and the `inbox-check-readonly` guard: a read-only inbox check that a scheduled task can run.
@@ -8,6 +10,8 @@
 - `protected-rules` judges each command of a line instead of its words: prompt log, handover, knowledge and status scripts, commit messages, plain reads and unrelated neighbours pass even when their text mentions the rules (`engine/rules_shell.py`, guard option `allow_if.harmless`). Deleting or writing through `find` is now blocked too. Writes to protected files, and anything it cannot read for certain, stay blocked. Update an installed copy with `rules.py install guard protected-rules`.
 - `rules.py settings FILE --draft PATH --origin "..."`: edits `CLAUDE.md` and the Claude and Gemini settings files, which the guard closes to direct edits. Settings that can loosen protection need two confirmations; the rules hooks cannot be removed with it.
 - Installing a pack, module or guard, and the pre-commit check, no longer report a real project file named in a rule as missing.
+- The review proposes a guard (CAN-HOOK) only for a forbidden action or flag, or a tool named as a tool. Common words such as "write" or "edit" no longer count, nor do rules that already have a hook or guard. ESCALATE is no longer set on H rules, which are already blocked.
+- `protected-rules` lets `git config` reads and writes to `.git/info/attributes` and `.git/info/exclude` pass; setting `core.hooksPath` stays blocked.
 - `rules.py recipients|mailboxes|repos|drives list|add|remove`: per-project lists that the email, repository and Drive packs now point to (`rules/_system/lists.json`).
 
 ## 1.0.0

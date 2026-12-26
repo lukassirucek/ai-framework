@@ -19,7 +19,10 @@ REVIEW_EVERY_CHANGES = 20
 QUIET_DAYS = 90
 MERGE_JACCARD = 0.6
 ORDER = ("ESCALATE", "CAN-HOOK", "MERGE", "SPLIT", "SHORTEN", "DEMOTE", "DELETE?", "STALE")
-HOOKABLE = re.compile(r"\bnever\s+(send|post|delete|commit)\b|\b(Bash|WebSearch|WebFetch|Write|Edit)\b|\bmcp__\w+", re.I)
+# Tool names are case-sensitive, and Write, Edit and Bash count only as "the Write tool": they are common words too.
+TOOL = re.compile(r"\b(WebSearch|WebFetch)\b|\b(Bash|Write|Edit)`? tool\b|\bmcp__\w+")
+FORBIDDEN_FLAG = re.compile(r"\b(never|not)\b[^.;]*`--[\w-]+`", re.I)
+HAS_HOOK = re.compile(r"\bhook\b", re.I)
 NEVER_ACTION = re.compile(r"\bnever\s+(send|post|delete|commit)\b", re.I)
 REPORT_HEAD = re.compile(r"^# Rules review (\d{4}-\d{2}-\d{2})")
 
@@ -109,6 +112,12 @@ def _within(rows: list[dict], days: int) -> list[dict]:
     return out
 
 
+def _can_hook(text: str) -> str:
+    if NEVER_ACTION.search(text) or FORBIDDEN_FLAG.search(text):
+        return "names an action a hook can block"
+    return "names a tool a guard can match" if TOOL.search(text) and not HAS_HOOK.search(text) else ""
+
+
 def proposals(root: Path) -> list[Proposal]:
     root = Path(root)
     meta = lib.read_json(root / lib.SYSTEM / "meta.json", {"rules": {}, "modules": {}})
@@ -118,6 +127,7 @@ def proposals(root: Path) -> list[Proposal]:
     v30 = Counter(r["rule"] for r in _within(rules_violation.entries(root), 30))
     v90 = Counter(r["rule"] for r in _within(rules_violation.entries(root), QUIET_DAYS))
     used90 = {r.get("module") for r in _within(_jsonl(root / lib.SYSTEM / "usage.jsonl"), QUIET_DAYS)}
+    guarded = {g.get("rule") for g in lib.read_json(root / lib.SYSTEM / "guards.json", {"guards": []})["guards"]}
     out: list[Proposal] = []
 
     def old(rid: str) -> bool:
@@ -129,8 +139,8 @@ def proposals(root: Path) -> list[Proposal]:
         module = m.get("module") or Path(r.file).stem
         if r.level in ("M", "C") and v30[r.id] >= 2:
             out.append(Proposal("ESCALATE", r.id, f"{v30[r.id]} violations in 30 days; make it a hook or check"))
-        if r.level in ("M", "C") and HOOKABLE.search(r.text):
-            why = "names an action a hook can block" if NEVER_ACTION.search(r.text) else "names a tool a guard can match"
+        why = _can_hook(r.text)
+        if r.level in ("M", "C") and why and r.id not in guarded:
             out.append(Proposal("CAN-HOOK", r.id, why))
         if r.level == "C" and v90[r.id] == 0 and old(r.id):
             out.append(Proposal("DEMOTE", r.id, "no violations in 90 days; move it to a module"))

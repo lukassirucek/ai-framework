@@ -49,7 +49,8 @@ def summary(root: Path, days: int = 30) -> list[dict]:
                 counts[e["rule"]] += 1
         except (KeyError, ValueError):
             continue
-    return [{"rule": r, "count": n, "escalate": n >= 2} for r, n in sorted(counts.items(), key=lambda x: (-x[1], x[0]))]
+    blocked = {r.id for r in lib.load_rules(root) if r.level == "H"}      # already at the top: a log entry is the guard at work
+    return [{"rule": r, "count": n, "escalate": n >= 2 and r not in blocked} for r, n in sorted(counts.items(), key=lambda x: (-x[1], x[0]))]
 
 
 def main(argv: list[str]) -> int:

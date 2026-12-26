@@ -59,12 +59,18 @@ class TestViolation(Base):
             viol.log_violation(self.root, "R2", "robot", "x")
 
     def test_summary_marks_escalate_at_two_in_window(self):
-        viol.log_violation(self.root, "R2", "user", "a")
-        viol.log_violation(self.root, "R2", "hook", "b")
+        viol.log_violation(self.root, "F1", "user", "a")
+        viol.log_violation(self.root, "F1", "hook", "b")
         viol.log_violation(self.root, "R1", "user", "c")
         s = {x["rule"]: x for x in viol.summary(self.root, days=30)}
-        self.assertEqual((s["R2"]["count"], s["R2"]["escalate"]), (2, True))
+        self.assertEqual((s["F1"]["count"], s["F1"]["escalate"]), (2, True))
         self.assertFalse(s["R1"]["escalate"])
+
+    def test_summary_never_escalates_a_rule_that_is_already_blocked(self):
+        for _ in range(3):
+            viol.log_violation(self.root, "R2", "hook", "blocked")
+        s = {x["rule"]: x for x in viol.summary(self.root, days=30)}
+        self.assertEqual((s["R2"]["count"], s["R2"]["escalate"]), (3, False))
 
     def test_summary_ignores_old_entries(self):
         old = {"note": "n", "rule": "R2", "source": "user", "ts": "2020-01-01T00:00:00"}
