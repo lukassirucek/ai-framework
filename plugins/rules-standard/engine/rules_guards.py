@@ -73,7 +73,7 @@ def _allowed(g: dict, e: Event, root: Path) -> bool:
         import rules_shell
         cwd = Path(e.cwd) if e.cwd and Path(e.cwd).is_absolute() else root
         try:
-            return rules_shell.harmless(command_of(e), a["harmless"], cwd)
+            return rules_shell.harmless(command_of(e), a["harmless"], cwd, root)
         except (OSError, ValueError, RuntimeError):   # a path that cannot be resolved: no exemption
             return False
     if "flag" in a:

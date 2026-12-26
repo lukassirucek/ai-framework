@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +23,9 @@ import rules_sync as sync
 from adapters import get_adapter
 from test_install import InstallBase, git, snapshot
 from test_starter_guards import load
+
+GIT_ASK = ["Bash(git commit *)", "Bash(git push *)",
+           "Bash(git -* commit)", "Bash(git -* commit *)", "Bash(git -* push)", "Bash(git -* push *)"]
 
 
 def decide(guards, root, tool, inp):
@@ -207,15 +211,42 @@ class TestInstallFixes(InstallBase):
     def test_git_commit_template_writes_claude_permissions_idempotently(self):
         self.init(guards=["protected-rules", "git-commit"])
         data = json.loads((self.root / ".claude/settings.json").read_text(encoding="utf-8"))
-        self.assertEqual(data["permissions"]["ask"], ["Bash(git commit *)", "Bash(git push *)"])
+        self.assertEqual(data["permissions"]["ask"], GIT_ASK)
         self.assertEqual(self.init(guards=["protected-rules", "git-commit"]), [])
+
+    def test_git_commit_patterns_cover_options_before_the_subcommand(self):
+        def asked(cmd):          # Claude Code: * matches any text; one * at the end after a space also matches the bare command
+            return any(re.fullmatch(".*".join(map(re.escape, p.split("*"))), cmd)
+                       or (p.count("*") == 1 and p.endswith(" *") and cmd == p[:-2]) for p in (x[5:-1] for x in GIT_ASK))
+        for sub in ("commit", "push"):
+            for opt in ("", "-C code/site ", "-c a.b=c ", "--no-pager ", "--git-dir=x --work-tree=y ", "-C a -c b.c=d "):
+                for tail in ("", " -m x"):
+                    self.assertTrue(asked(f"git {opt}{sub}{tail}"), f"{opt}{sub}{tail}")
+        for cmd in ("git status", "git -C code/site status", "git -C code/site log -3", "git commit-tree x", "git -C a pushd"):
+            self.assertFalse(asked(cmd), cmd)
+
+    def test_refreshing_git_commit_adds_the_new_patterns_and_removes_nothing(self):
+        self.init(guards=["protected-rules", "git-commit"])
+        old = ["Bash(rm *)", "Bash(git commit *)", "Bash(git push *)"]
+        p, g = self.root / ".claude/settings.json", self.root / "rules/_system/guards.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["permissions"]["ask"] = old
+        p.write_text(json.dumps(data), encoding="utf-8")
+        guards = json.loads(g.read_text(encoding="utf-8"))
+        next(x for x in guards["guards"] if x["id"] == "git-commit")["ask"] = old[1:]
+        g.write_text(json.dumps(guards), encoding="utf-8")
+        inst.refresh_guard(self.root, "git-commit", assume_yes=True, plugin_dir=self.vendor())
+        ask = json.loads(p.read_text(encoding="utf-8"))["permissions"]["ask"]
+        self.assertEqual((ask[:3], sorted(ask[1:])), (old, sorted(GIT_ASK)))
+        self.assertEqual(next(x for x in json.loads(g.read_text(encoding="utf-8"))["guards"] if x["id"] == "git-commit")["ask"], GIT_ASK)
+        self.assertEqual(inst.refresh_guard(self.root, "git-commit", assume_yes=True, plugin_dir=self.vendor()), [])
 
     def test_git_commit_permissions_keep_existing_entries(self):
         (self.root / ".claude").mkdir()
         (self.root / ".claude/settings.json").write_text(json.dumps({"permissions": {"ask": ["Bash(rm *)"], "allow": ["Read"]}}), encoding="utf-8")
         self.init(guards=["protected-rules", "git-commit"])
         data = json.loads((self.root / ".claude/settings.json").read_text(encoding="utf-8"))
-        self.assertEqual(data["permissions"]["ask"], ["Bash(rm *)", "Bash(git commit *)", "Bash(git push *)"])
+        self.assertEqual(data["permissions"]["ask"], ["Bash(rm *)", *GIT_ASK])
         self.assertEqual(data["permissions"]["allow"], ["Read"])
 
     def test_claude_gets_skill_and_commands_with_plugin_path(self):

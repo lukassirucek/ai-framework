@@ -29,3 +29,5 @@
 2026-12-26 | guard | R1 | core | H | guard protected-rules updated from its template
 2026-12-26 | guard | R1 | core | H | guard protected-rules updated from its template
 2026-12-26 | guard | R1 | core | H | guard protected-rules updated from its template
+2026-12-26 | guard | R1 | core | H | guard protected-rules updated from its template
+2026-12-26 | guard | R1 | core | H | guard protected-rules updated from its template

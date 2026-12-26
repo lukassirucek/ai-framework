@@ -39,6 +39,8 @@ SCRIPTS = {"prompt-log.py": {"add", "summarize", "exchange", "show", "path"},   
            "status-email.py": {"show", "check", "subject", "to", "due", "mark-sent"},
            "framework-public.py": {"build", "scan", "status"},      # git objects and its own refs, never the working files
            "knowledge-add.py": None, "knowledge-find.py": None, "rules.py": RULES_CMDS}
+TASKS = {"npm", "pnpm", "yarn", "firebase"}               # x:rules in their arguments is a task or deploy target, not a file
+SED_SUBST = re.compile(r"s([/|,#])(?:(?!\1)[^\\\n]|\\.)*\1(?:(?!\1)[^\\\n]|\\.)*\1[gIp\d]*")
 SED_PRINT = re.compile(r"(\d+|\$)(,(\d+|\$))?p(;(\d+|\$)(,(\d+|\$))?p)*")
 PLAIN = re.compile(r"[^\s'\"\\$`;&|<>(){}\[\]*?~#^!]+")
 
@@ -235,7 +237,7 @@ def _git_ok(args: list[_Word]) -> bool:
                                        (sub == "grep" and re.match(r"-[^-]*O", a)) for a in rest)
 
 
-def _command_ok(cmd: _Cmd, safe_target, is_dir) -> bool:
+def _command_ok(cmd: _Cmd, safe_target, is_dir, named) -> bool:
     """True when this command cannot write a protected file; redirect targets are checked separately."""
     if not cmd.words:
         return False
@@ -253,6 +255,18 @@ def _command_ok(cmd: _Cmd, safe_target, is_dir) -> bool:
         return plain and not any(t.startswith(("--pre", "--hostname-bin")) for t in text)
     if n == "sort":
         return plain and not any(t.startswith("--") or re.match(r"-.*o", t) for t in text)
+    if n in TASKS:
+        return plain and not any(named(re.sub(r"(?<=\w):rules(?![\w.:/-])", "", t)) for t in text)
+    if n in ("rm", "touch", "mkdir", "mv"):
+        files = [w for w in args if not re.fullmatch(r"-[rfvp]+", w.text)]
+        if not files or not plain or any(w.text.startswith("-") for w in files) or not all(safe_target(w) for w in files):
+            return False
+        dest = files[-1].text
+        return n != "mv" or not is_dir(dest) or all(safe_target(files[-1], f"{dest}/{Path(w.text).name}") for w in files[:-1])
+    if n == "sed" and text[:1] == ["-i"]:             # one plain substitution, in files that are not protected
+        rest = args[2:] if text[1:2] == [""] else args[1:]
+        return (plain and len(rest) > 1 and SED_SUBST.fullmatch(rest[0].text) is not None
+                and all(not w.text.startswith("-") and safe_target(w) for w in rest[1:]))
     if n == "sed":
         return (plain and len(text) > 1 and text[0] == "-n" and SED_PRINT.fullmatch(text[1]) is not None
                 and not any(t.startswith("-") for t in text[2:]))
@@ -275,8 +289,8 @@ def _command_ok(cmd: _Cmd, safe_target, is_dir) -> bool:
     return False
 
 
-def harmless(command: str, protected: str, cwd: Path) -> bool:
-    """protected: regex of names that must not be written. Each pipeline must either be made of commands known not to write
+def harmless(command: str, protected: str, cwd: Path, root: Path | None = None) -> bool:
+    """protected: regex of names that must not be written; when it names the folder `rules`, that is the one directly in root. Each pipeline must either be made of commands known not to write
     them, or not mention them at all (then it is judged as if it had been sent on its own)."""
     names = re.compile(protected, re.I)
     try:
@@ -294,14 +308,29 @@ def harmless(command: str, protected: str, cwd: Path) -> bool:
                 bases += [b / c.words[1].text for b in bases]
     in_protected = any(names.search(str(b.resolve())) for b in bases)
 
+    top = Path(root or cwd).resolve()
+    folder = re.compile(r"(?<![^/])rules(?![^/])", re.I) if names.search("rules") else None
+
+    def named(text: str) -> bool:
+        return in_protected or names.search(text) is not None
+
+    def protects(real: Path) -> bool:
+        if real == top or real in top.parents:
+            return True
+        r = str(real)
+        if "/.git/" in r and not r.endswith(GIT_NOTES):
+            return True
+        if folder and top in real.parents:
+            rel = real.relative_to(top)
+            if rel.parts[0].lower() != "rules":       # code/app/rules/x is not one of our rules files
+                r = folder.sub("x", rel.as_posix())
+        return names.search(r) is not None
+
     def safe_target(w: _Word, path: str | None = None) -> bool:
         path = path or w.text
-        if not w.literal or not path or names.search(path):
+        if not w.literal or not path or names.search(folder.sub("x", path) if folder else path):
             return False
-        if path == "/dev/null":
-            return True
-        real = [str((b / path).resolve()) for b in bases]
-        return not any(names.search(r) or ("/.git/" in r and not r.endswith(GIT_NOTES)) for r in real)
+        return path == "/dev/null" or not any(protects((b / path).resolve()) for b in bases)
 
     def is_dir(path: str) -> bool:
         return path.endswith("/") or any((b / path).is_dir() for b in bases)
@@ -309,7 +338,7 @@ def harmless(command: str, protected: str, cwd: Path) -> bool:
     for source, cmds in lines:
         if not all(safe_target(t) for c in cmds for t in c.targets):
             return False
-        if all(_command_ok(c, safe_target, is_dir) for c in cmds):
+        if all(_command_ok(c, safe_target, is_dir, named) for c in cmds):
             continue
         words = [w for c in cmds for w in c.words]
         if (in_protected or names.search(source) or any(names.search(w.text) or "$" in w.text for w in words)

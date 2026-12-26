@@ -38,6 +38,12 @@ ALLOWED = [
     # reading git settings, and git's own notes about files
     "cat .githooks/pre-commit; git config core.hooksPath", "git config --local --get core.hooksPath", "git config --list; ls rules",
     "git config get core.hooksPath",
+    "git -C . log --grep checkout -- RULES.md", "git -C . diff RULES.md", "git -C code/site checkout main", "git -C . commit -m 'reset the rules'",
+    # names that only look like ours: other *.rules files, task names, a folder called rules deeper in the project
+    "cp a.txt something.rules", "echo x > code/app/firestore.rules", "sed -i '' s/a/b/ storage.rules",
+    "firebase deploy --only firestore:rules > .tmp/log", "npm run test:rules 2>&1 | tee .tmp/log",
+    "echo x > code/app/rules/a.ts", "rm -f code/app/rules/a.ts", "mkdir -p docs/rules && touch docs/rules/a.md", "mv docs/rules/a.md docs/b.md",
+    "sed -i '' 's/the rules/x/g' docs/a.md", "sed -i 's/the rules/x/' docs/a.md",
     "echo 'history/*.md merge=union' >> .git/info/attributes; git merge --no-edit origin/main; git show HEAD:history/prompts-user-1.md | grep -c x",
 ]
 
@@ -66,8 +72,18 @@ BLOCKED = [
     "python3 scripts/framework-public.py build -m 'rules' --go; rm RULES.md", "python3 scripts/framework-public.py install --go rules", "find rules -exec rm {} +", "find rules -fprint RULES.md; echo rm", "sort -o RULES.md x; rm y",
     "sort --output=RULES.md x; rm y", "rg --pre 'rm RULES.md' x; ls > /dev/null", "sed -i s/a/b/ RULES.md", "sed -n 'w RULES.md' x",
     "sed -n 1p x -i RULES.md", "git diff --output=RULES.md; rm x", "git -c core.hooksPath=/tmp commit -m 'rm'", "git checkout RULES.md",
+    "git -C . checkout RULES.md", "git -C '/a b/p' restore RULES.md", "git --no-pager -c x.y=z checkout HEAD~1 -- rules",
+    "git -C rules clean -fd", "git -C . stash push RULES.md", "git -C . config core.hooksPath /tmp", "git --git-dir=.git reset HEAD~1 -- RULES.md",
     "git grep -Orm x RULES.md > .tmp/x", "tee RULES.md", "cp x RULES.md", "cp /tmp/RULES.md .", "cp -r /tmp/rules .", "mv RULES.md x",
     "printf '%d' 'a[$(rm RULES.md)]'",
+    # near misses of the names that only look like ours
+    "cp firestore.rules rules", "echo x > code/../rules/a.md", "echo x > Rules/a.md", "rm -rf code/app/../../rules", "mv code/app/rules .",
+    "mv code/app/rules ./", "mv rules/jobs.md docs/", "mkdir rules/x; touch a", "touch rules/x.md", "rm -rf docs/rules rules", "rm docs/rules/*; rm r*s/x",
+    "cd docs && rm ../rules/jobs.md", "cd docs/rules && rm ../../rules/a", "rm -rf ../*/rules", "rm -rf . rules", "rm $X docs/rules/a",
+    "npm run test:rules > rules/log", "npm run format -- rules > .tmp/log", "npm run x:rules/a > .tmp/log", "cd rules; npm run fix:rules > ../.tmp/log",
+    "npm run test:rules > .tmp/log; rm RULES.md", "touch code/rules/CLAUDE.md",
+    "sed -i '' 's/the rules/x/' RULES.md", "sed -i '' 's/rules/x/w RULES.md' docs/a.md", "sed -i '' 's/rules/x/;w RULES.md' docs/a.md",
+    "sed -i '' 's/rules/x/e' docs/a.md", "sed -i '' s/rules/x/ -i rules/jobs.md", "sed -i '' s/rules/x/ docs/a.md rules/jobs.md",
     # scripts
     "python3 -c \"open('RULES.md','w')\"", "python3 - <<'EOF'\nopen('RULES.md','w')\nEOF", "python3 other.py RULES.md",
     "python3 other.py scripts/prompt-log.py add --prompt RULES.md",
@@ -98,6 +114,16 @@ class TestHarmless(unittest.TestCase):
         for cmd in BLOCKED:
             with self.subTest(cmd):
                 self.assertEqual(self.sh(cmd), "deny")
+
+    def test_a_linked_folder_called_rules_is_no_way_in(self):
+        (self.root / "docs").mkdir()
+        (self.root / "docs/rules").symlink_to(self.root / "rules")
+        self.assertEqual(self.sh("rm docs/rules/jobs.md"), "deny")
+
+    def test_a_long_command_is_matched_quickly(self):
+        start = time.time()
+        self.sh("git " * 10000 + "rules")
+        self.assertLess(time.time() - start, 2)
 
     def test_a_link_to_a_protected_file_is_no_way_in(self):
         (self.root / "docs").mkdir()

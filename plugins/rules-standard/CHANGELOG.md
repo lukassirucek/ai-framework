@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+2026-12-26. Update a project: copy the plugin folder over the old one, then run `rules.py install upgrade` and `rules.py install guard protected-rules`; with the `git-commit` guard also `rules.py install guard git-commit`.
+- `git-commit` also asks when options come before the subcommand (`git -C <path> commit`, `git -c key=value push`). Update an installed copy with `rules.py install guard git-commit`, which now also works for this guard and only adds permission entries.
+- `protected-rules` also blocks `git -C <path> checkout`, `restore`, `reset`, `clean`, `stash` and `config` on protected files. Update with `rules.py install guard protected-rules`.
+- Sessions that run in parallel in one folder no longer share the record of rules files already read or the start of the turn, so each gets its own reminders and end-of-turn checks.
+- `protected-rules` no longer blocks work on a folder called `rules` deeper in the project (`rm code/app/rules/a.ts`), task names such as `npm run test:rules` with output to a file, or a plain `sed -i` substitution in other files whose text mentions the rules.
+
 ## 1.1.0
 2026-12-26. Update a project: copy the plugin folder over the old one, then run `rules.py install upgrade` and `rules.py install guard protected-rules`.
 - `rules.py block RULE --draft FILE --ok "..."`: gives an existing rule its own guard from a tested draft, after the user's yes, instead of a hand edit of `guards.json`.

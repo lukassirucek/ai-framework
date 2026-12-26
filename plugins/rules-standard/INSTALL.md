@@ -23,7 +23,7 @@
 - Generates the mirrors for each tool (`CLAUDE.md` import block, `.gemini/settings.json` context file name, `.agents/rules/00-RULES.md`, and for Codex a marked core block in `AGENTS.md`).
 - Installs `.githooks/pre-commit` and sets `core.hooksPath` to `.githooks` only when it is unset. An existing foreign pre-commit or hooks path is left alone and reported.
 - For Claude Code, copies the skill and the commands `/rule`, `/rules-review`, `/rules-stats` into `.claude/skills/rules-standard/` and `.claude/commands/` with the real plugin path filled in, so Claude finds them. `upgrade` refreshes these copies. Gemini CLI and Antigravity get rules, hooks and mirrors; the skill file is read from the plugin folder (the new-rule hint in the prompt hook names its path).
-- With the `git-commit` guard, merges `Bash(git commit *)` and `Bash(git push *)` into `permissions.ask` of `.claude/settings.json`; existing entries are kept.
+- With the `git-commit` guard, merges entries for `git commit` and `git push`, also with options in front such as `git -C <path> push`, into `permissions.ask` of `.claude/settings.json`; existing entries are kept.
 - Running `init` again changes nothing.
 
 ## Rule packs (ready-made modules)

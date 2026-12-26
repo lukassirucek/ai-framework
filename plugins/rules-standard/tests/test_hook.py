@@ -75,6 +75,40 @@ class TestHook(unittest.TestCase):
         out2, _, _ = self.run_hook("prompt", j(prompt="and another job posting"))
         self.assertEqual(out2, "")
 
+    def test_sessions_in_one_folder_do_not_share_what_was_read(self):
+        def ask(sid):
+            return self.run_hook("prompt", j(prompt="review this job posting", session_id=sid))[0]
+        read = {"tool_name": "Read", "tool_input": {"file_path": str(self.root / "rules/jobs.md")}}
+        self.run_hook("post-tool", j(session_id="a", **read))
+        self.assertEqual(ask("a"), "")
+        self.assertIn("rules/jobs.md", ask("b"))
+        self.run_hook("session-start", j(session_id="b"))          # starting b leaves a alone
+        self.assertEqual(ask("a"), "")
+        self.run_hook("session-start", j(session_id="a"))
+        self.assertIn("rules/jobs.md", ask("a"))
+
+    def test_another_sessions_prompt_does_not_restart_the_turn(self):
+        lib.write_json(self.root / "rules/_system/checks.json", {"version": 1, "checks": [
+            {"id": "c", "rule": "D2", "unless_changed": ["log.md"], "message": "D2: log it."}]})
+        self.run_hook("prompt", j(prompt="hi", session_id="a"))
+        time.sleep(0.02)
+        (self.root / "log.md").write_text("x", encoding="utf-8")
+        time.sleep(0.02)
+        self.run_hook("prompt", j(prompt="hi", session_id="b"))
+        self.assertEqual(self.run_hook("stop", j(session_id="a"))[0], "")
+        self.assertIn("D2", self.run_hook("stop", j(session_id="b"))[0])
+
+    def test_old_session_records_are_removed(self):
+        self.run_hook("prompt", j(prompt="hi", session_id="old"))
+        d = lib.session_state(self.root, "old")
+        long_ago = time.time() - 30 * 86400
+        for f in (*d.iterdir(), d):
+            os.utime(f, (long_ago, long_ago))
+        self.run_hook("prompt", j(prompt="hi", session_id="recent"))
+        self.run_hook("session-start", j(session_id="new"))
+        self.assertFalse(d.exists())
+        self.assertTrue(lib.session_state(self.root, "recent").exists())
+
     def test_prompt_standing_instruction_detected_czech(self):
         out, _, _ = self.run_hook("prompt", j(prompt="Od teď vždy piš česky"))
         self.assertIn("Possible new rule", self.ctx(out))

@@ -8,8 +8,10 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import time
 import traceback
 from pathlib import Path
 
@@ -27,6 +29,16 @@ def _state(root: Path) -> Path:
     d = root / lib.SYSTEM / "state"
     d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+def _forget_old_sessions(root: Path) -> None:
+    limit = time.time() - 14 * 86400
+    for d in _state(root).glob("session-*"):
+        try:
+            if d.is_dir() and max(f.stat().st_mtime for f in (d, *d.iterdir())) < limit:
+                shutil.rmtree(d, ignore_errors=True)
+        except OSError:
+            continue
 
 
 def _log_error(root: Path) -> None:
@@ -98,7 +110,7 @@ def _skill_path(root: Path) -> str:
 
 def _prompt(root: Path, adapter: str, ev, dry_run: bool) -> Decision:
     prompt = ev.prompt or ""
-    state = _state(root) if not dry_run else None
+    state = lib.session_state(root, ev.session_id, create=True) if not dry_run else None
     if state is not None:
         if adapter == "antigravity":
             h = hashlib.sha1(prompt.encode("utf-8")).hexdigest()
@@ -112,7 +124,7 @@ def _prompt(root: Path, adapter: str, ev, dry_run: bool) -> Decision:
     lines = []
     meta = lib.read_json(root / lib.SYSTEM / "meta.json", {"modules": {}})
     read = []
-    rp = root / lib.SYSTEM / "state" / "modules-read.json"
+    rp = lib.session_state(root, ev.session_id) / "modules-read.json"
     if rp.exists():
         read = lib.read_json(rp, [])
     for name, m in meta.get("modules", {}).items():
@@ -132,11 +144,12 @@ def _prompt(root: Path, adapter: str, ev, dry_run: bool) -> Decision:
     return Decision("inject", "\n".join(lines)) if lines else Decision("none")
 
 
-def _session_start(root: Path, dry_run: bool) -> Decision:
+def _session_start(root: Path, ev, dry_run: bool) -> Decision:
     import rules_lint
     import rules_sync
     if not dry_run:
-        st = _state(root)
+        _forget_old_sessions(root)
+        st = lib.session_state(root, ev.session_id, create=True)      # other sessions in this folder keep theirs
         for f in st.iterdir():
             if f.is_file() and f.name != "hook-errors.log":     # the error log is evidence, not session state
                 f.unlink()
@@ -166,7 +179,7 @@ def _session_start(root: Path, dry_run: bool) -> Decision:
 def _post_tool(root: Path, ev, dry_run: bool) -> Decision:
     if dry_run:
         return Decision("none")
-    st = _state(root)
+    st = lib.session_state(root, ev.session_id, create=True)
     with (st / "tools-this-turn").open("a", encoding="utf-8") as f:
         f.write((ev.tool or "") + "\n")
     if ev.canon == "read":
@@ -220,7 +233,7 @@ def run_hook(adapter: str, kind: str, stdin_text: str, root: Path, dry_run: bool
         elif kind == "prompt":
             d = _prompt(root, adapter, ev, dry_run)
         elif kind == "session-start":
-            d = _session_start(root, dry_run)
+            d = _session_start(root, ev, dry_run)
         elif kind == "post-tool":
             d = _post_tool(root, ev, dry_run)
         elif kind == "stop":

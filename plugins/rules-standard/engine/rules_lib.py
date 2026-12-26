@@ -1,6 +1,7 @@
 """Shared library for the rules-standard engine: rule parsing, JSON IO, project root, counting."""
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -51,6 +52,16 @@ def load_rules(root: Path) -> list[Rule]:
             if r:
                 out.append(r)
     return out
+
+
+def session_state(root: Path, session_id: str, create: bool = False) -> Path:
+    """Where the hooks keep what belongs to one session (files read, turn start). Tools that send no session ID share one place."""
+    d = Path(root) / SYSTEM / "state"
+    if session_id:
+        d = d / ("session-" + hashlib.sha1(str(session_id).encode("utf-8")).hexdigest()[:16])
+    if create:
+        d.mkdir(parents=True, exist_ok=True)
+    return d
 
 
 def read_json(path: Path, default: Any = None) -> Any:

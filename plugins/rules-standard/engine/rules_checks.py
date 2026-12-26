@@ -27,7 +27,9 @@ def _changed(root: Path, globs: list[str], since: float) -> bool:
 def run_checks(root: Path, event) -> list[str]:
     root = Path(root)
     checks = lib.read_json(root / lib.SYSTEM / "checks.json", {"checks": []})["checks"]
-    state = root / lib.SYSTEM / "state"
+    state = lib.session_state(root, event.session_id if event else "")
+    if not (state / "turn-start").exists():
+        state = root / lib.SYSTEM / "state"
     ts = state / "turn-start"
     since = ts.stat().st_mtime if ts.exists() else None
     tp = state / "tools-this-turn"

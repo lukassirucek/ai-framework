@@ -412,7 +412,7 @@ def _refresh_guard(stg: Path, plugin: Path, name: str) -> None:
     if not rid:
         raise lib.RulesError(f"{name} is not installed; run: rules.py install init --guards {name}")
     tpl = fill_guard(plugin, name, rid, [])
-    if "with_sites" in tpl or any(g.get("type") == "permission" for g in tpl["guards"]):
+    if "with_sites" in tpl:
         raise lib.RulesError(f"{name} holds project settings and cannot be replaced by the template")
     ids = {g["id"] for g in tpl["guards"]}
     at = next(i for i, g in enumerate(data["guards"]) if g.get("id") in ids)
@@ -426,6 +426,10 @@ def _refresh_guard(stg: Path, plugin: Path, name: str) -> None:
     if new == data["guards"] and all(c in old for c in cases):
         return
     lib.write_json(sysdir / "guards.json", {**data, "guards": new})
+    if (stg / ".claude" / "settings.json").exists():
+        for g in tpl["guards"]:
+            if g.get("type") == "permission":          # only adds entries; what the user has stays
+                _merge_permissions(stg, g)
     tp.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in kept + cases), encoding="utf-8")
     _changelog(stg, "guard", rid, "core", "H", f"guard {name} updated from its template")
 
