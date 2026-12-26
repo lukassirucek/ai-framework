@@ -78,9 +78,9 @@ Purpose · Usage · Parameters · Example · Inputs/outputs · Side effects · O
 ### `status-email.py`
 **Purpose:** helper for the status email (`rules/status-email.md`): config in `context/status-email.md`, subject, once-per-day tracking. Does not send mail.
 **Usage:** `python3 scripts/status-email.py <show|check|subject|to|due|mark-sent|set> [options]`
-**Parameters:** `set --to ADDR --confirmed` enables (refuses without `--confirmed`); `set --disable` disables; `subject` prints `<status_subject_prefix> Status - YYYYMMDD` (prefix and timezone from `project.json`, here `[AI Framework]`); `to` prints the recipient or exits 1; `due` prints yes/no; `check` is the SessionStart hook (`SETUP PENDING` if the config is missing).
+**Parameters:** `set --to ADDR --confirmed` enables and adds the recipient (refuses without `--confirmed`); `set --disable` disables; recipients are listed, added and removed with `rules.py recipients`; `subject` prints `<status_subject_prefix> Status - YYYYMMDD` (prefix and timezone from `project.json`, here `[AI Framework]`); `to` prints the recipients, one per line, or exits 1; `due` prints yes/no; `check` is the SessionStart hook (`SETUP PENDING` if the config is missing).
 **Example:** `python3 scripts/status-email.py subject`
-**Side effects:** `set` rewrites `context/status-email.md`; `mark-sent` writes `.tmp/status-email-last-sent`. **Owner:** Lukas. **Added:** 2026-11-15.
+**Side effects:** `set` rewrites `context/status-email.md` and adds to `rules/_system/lists.json`; `mark-sent` writes `.tmp/status-email-last-sent`. **Owner:** Lukas. **Added:** 2026-11-15.
 
 ### `drive-share.py`
 **Purpose:** publish selected results and proposals for the client to the Drive project folder's `share/` subfolder (`rules/client-data-privacy.md`). Converts with pandoc (docx default; Drive opens it in Docs), removes YAML frontmatter and `<!-- internal -->…<!-- /internal -->` blocks, adds a version line, logs each publish in `status/SHARED.md`.
@@ -103,7 +103,7 @@ Purpose · Usage · Parameters · Example · Inputs/outputs · Side effects · O
 **Parameters:**
 - `configure --name N --slug S [--owner O] [--description D] [--subject-prefix P] [--root-remote URL] [--drive-path P] [--drive-folder-id ID] [--from PATH] [--go]`: writes `project.json`, keeps keys already there (e.g. `leftover_patterns`).
 - `archive --label L PATH... [--go]`: moves each path into `_to_delete/<L>/<path>` (git-ignored). Never deletes.
-- `reset --label L [--keep-prompt-since D] [--keep FILE...] [--go]`: archives old history, handovers, `.tmp/` and project memory (except `--keep` files), writes a fresh `HANDOVER.md` and memory indexes; carries history entries from date D on into the new files.
+- `reset --label L [--keep-prompt-since D] [--keep FILE...] [--go]`: archives old history, handovers, `.tmp/`, the lists of `rules.py recipients|mailboxes|watch|repos|drives`, the inbox check's memory and project memory (except `--keep` files), writes a fresh `HANDOVER.md` and memory indexes; carries history entries from date D on into the new files.
 - `leftovers`: lists lines matching `project.json` `leftover_patterns` (skips `leftover_scan_skip` files, or folders when the entry ends in `/`, `code/`, `history/`, `knowledge/`, `_to_delete/`); exit 1 if any. Used by `check-rules.sh`.
 - `status`: `project.json`, archive labels, git remote, leftovers.
 **Example:** `python3 scripts/init-project.py archive --label old-project notes drafts archive --go`

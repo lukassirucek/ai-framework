@@ -5,6 +5,7 @@ Precedence: AGENTS.md > guards > this file > rules/<module>.md.
 - **R1** [H:protected-rules] NEVER edit RULES.md, rules files or tool configs directly; change rules only through rules.py.
 - **R2** [H:git-commit] NEVER commit or push without the user's explicit approval.
 - **R3** [H:memory-home] NEVER write memory outside the project; use the project memory folder.
+- **R5** [H:inbox-check-readonly] NEVER send, change or click anything during an inbox check; read and report only.
 
 ## Checks
 - **R4** [S:prompt-history] Log every user prompt in the prompt history before the turn ends.
@@ -22,3 +23,4 @@ Precedence: AGENTS.md > guards > this file > rules/<module>.md.
 | confidential, personal data, customer data, secrets, share with client | rules/client-data-privacy.md |
 | status email, wrap up, daily status, status report | rules/status-email.md |
 | claude desktop, cowork, mobile chat, no hooks, device bridge, unattended run | rules/every-surface.md |
+| mailbox, inbox, gmail label, email monitoring, forwarding, job mail | rules/mail-routing.md |

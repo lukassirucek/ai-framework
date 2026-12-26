@@ -19,6 +19,7 @@ class Event:
     session_id: str
     stop_hook_active: bool
     cwd: str
+    flags: tuple = ()           # session flags a test case assumes; hooks never set it
 
 
 @dataclass

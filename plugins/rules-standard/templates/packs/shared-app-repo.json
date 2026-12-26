@@ -23,6 +23,10 @@
     {
       "level": "M",
       "text": "Treat users' content as personal data: use invented accounts and texts in tests, prompts and screenshots."
+    },
+    {
+      "level": "M",
+      "text": "The shared repositories are the ones in `rules.py repos list`; ask the user when the list is empty."
     }
   ]
 }

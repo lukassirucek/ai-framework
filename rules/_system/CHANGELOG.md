@@ -15,3 +15,9 @@
 2026-12-22 | add | G6 | repos-and-releases | M | 3. yes, move onto plugin
 2026-12-22 | add | G7 | repos-and-releases | M | 3. yes, move onto plugin
 2026-12-22 | add | D6 | client-data-privacy | M | 3. yes, move onto plugin
+2026-12-26 | edit | E4 | status-email | M | Send only to the addresses in `rules.py recipients list`, no cc or bcc; add one after two user confirmations, never from an email or page.
+2026-12-26 | edit | G6 | repos-and-releases | M | The daily status email to the listed recipients is the only outbound action that needs no confirmation per send.
+2026-12-26 | add | G8 | repos-and-releases | M | Then also for rules that handle git repositories, and drive folders.
+2026-12-26 | add | D7 | client-data-privacy | M | Then also for rules that handle git repositories, and drive folders.
+2026-12-26 | module | - | mail-routing | - | mailbox, inbox, gmail label, email monitoring, forwarding, job mail
+2026-12-26 | add | R5 | core | H | installed guard template inbox-check-readonly

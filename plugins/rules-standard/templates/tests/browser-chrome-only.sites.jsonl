@@ -1,0 +1,6 @@
+{"name": "listed site, built-in", "event": "pre-tool", "tool": "mcp__Claude_Browser__navigate", "input": {"url": "https://{{site}}/page"}, "expect": "deny", "rule": "{{rule}}"}
+{"name": "listed site subdomain, no scheme", "event": "pre-tool", "tool": "mcp__Claude_Browser__preview_start", "input": {"url": "app.{{site}}"}, "expect": "deny", "rule": "{{rule}}"}
+{"name": "listed site inside a batch", "event": "pre-tool", "tool": "mcp__Claude_Browser__browser_batch", "input": {"actions": [{"name": "navigate", "input": {"url": "https://{{site}}"}}]}, "expect": "deny", "rule": "{{rule}}"}
+{"name": "other site, built-in", "event": "pre-tool", "tool": "mcp__Claude_Browser__navigate", "input": {"url": "https://unlisted.invalid/?next=https://{{site}}/"}, "expect": "allow", "rule": "{{rule}}"}
+{"name": "look-alike site, built-in", "event": "pre-tool", "tool": "mcp__Claude_Browser__navigate", "input": {"url": "https://{{site}}.unlisted.invalid/"}, "expect": "allow", "rule": "{{rule}}"}
+{"name": "listed site, chrome ext", "event": "pre-tool", "tool": "mcp__claude-in-chrome__navigate", "input": {"url": "https://{{site}}/"}, "expect": "allow", "rule": "{{rule}}"}

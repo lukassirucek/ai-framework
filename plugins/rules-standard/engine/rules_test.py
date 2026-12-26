@@ -42,6 +42,7 @@ def _guard_case(root: Path, c: dict) -> dict:
     try:
         adapter = c.get("adapter", "claude")
         ev = get_adapter(adapter).parse(c.get("event", "pre-tool"), _payload(adapter, c.get("tool", ""), c.get("input", {})))
+        ev.flags = tuple(c.get("session_flags", ()))
         d = rules_hook._pre_tool(root, ev, True)
     except Exception as e:                      # includes a critical guard that cannot be evaluated
         return {"name": name, "ok": False, "detail": f"error: {type(e).__name__}: {e}"}
@@ -126,6 +127,7 @@ def untested(root: Path) -> list[str]:
                     adapter = c.get("adapter", "claude")
                     ev = get_adapter(adapter).parse(c.get("event", "pre-tool"),
                                                     _payload(adapter, c.get("tool", ""), c.get("input", {})))
+                    ev.flags = tuple(c.get("session_flags", ()))
                     if rules_guards.evaluate([g], ev, root).kind in ("deny", "ask", "inject"):
                         has_block = True
                 except Exception:

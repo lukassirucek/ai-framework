@@ -29,9 +29,37 @@ To make logging enforced, install the check: `rules.py install init --guards pro
 
 ## Guards and checks
 - Starter guards come from `rules.py install init --guards NAME`. They are tested by cases in `rules/_system/tests/guards.jsonl` (`rules.py test`, `rules.py test --only ID`).
+- `browser-chrome-only` covers all browsing, or only the websites given at setup (`--chrome-sites`, see INSTALL.md). With a list, the guard sees the address a tool call opens, not a link clicked inside the built-in browser.
+- Change the websites later with `rules.py sites list`, `sites add SITE...`, `sites remove SITE...` and `sites all` (back to all browsing), or ask in chat. The rule, the guard and its cases change together or not at all. Covering less, by removing a site or by starting a list while all browsing is covered, needs `--confirm-1` and `--confirm-2` as in "Change a rule". The last site cannot be removed, because no list means all browsing.
 - A custom guard or check is added by you in `rules/_system/guards.json` or `checks.json`, with at least one deny/ask case and one allow case (checks: one failing and one passing case). Lint reports an untested guard.
 - Guard decisions: deny, ask, inject. `ask` degrades to deny on Gemini CLI and Codex. A `critical` guard that cannot be evaluated blocks.
 - Checks run when the agent finishes a turn. A failed check blocks the end of the turn once; a second failure is logged as a violation.
+
+## Lists that rules use
+Some rules name a list that differs per project. Change it with one command, or ask in chat:
+
+| Command | Holds | Used by the packs | Empty list |
+|---|---|---|---|
+| `rules.py recipients` | status email recipients | status-email | nothing is sent |
+| `rules.py mailboxes` | monitored mailboxes | mail-routing | nothing is monitored |
+| `rules.py watch` | watched mail: `from:<address, @domain or sender name>`, `subject:<words>` | mail-routing | nothing is reported |
+| `rules.py repos` | git repositories (URL, `owner/name` or a path) | repos-and-releases, shared-app-repo | no limit; shared-app-repo asks |
+| `rules.py drives` | Drive folders (folder URL, id or synced path) | drive-publish, drop-folder-ingest, client-data-privacy | the agent asks first |
+
+- Each takes `list`, `add VALUE...` and `remove VALUE...`; quote a path with spaces. The values live in `rules/_system/lists.json`, not in rule text, and the changelog records only counts: keep that file out of public repos.
+- A new status-email recipient needs `--confirmed`: the agent asks the user to confirm the address twice first.
+- A list works when an active rule names it. Projects installed before this feature have the old wording: put `rules.py NAME list` in the rule with `rules.py edit` or `add`; until then `add` is refused.
+- These rules instruct the agent; no guard blocks a tool call. The website list of `browser-chrome-only` (`rules.py sites`) does have a guard.
+
+## Check inboxes on a schedule (Claude Code, Gmail connector)
+1. `rules.py install pack mail-routing`, then `rules.py install init --guards protected-rules,inbox-check-readonly`.
+2. `rules.py mailboxes add <address>` and `rules.py watch add "from:<sender>" "subject:<words>"`.
+3. In the Claude app, create a scheduled task in this project's folder with the prompt "Follow .claude/commands/inbox-check.md". It runs while the app is open and the computer is awake.
+
+- `rules.py inbox start` locks that session: the guard then denies every tool except mail search and reading, file reading, `rules.py inbox` and the prompt log. The lock lasts for the whole session, so run `/inbox-check` in a session of its own. Other sessions are not affected.
+- `inbox new` and `inbox done` keep the IDs of reported messages in `rules/_system/state/inbox/`, so each message is reported once. The first check covers the last 7 days.
+- It sees only mail in the Gmail account that is connected to Claude, including mail that arrives there through a group or alias, and says which mailboxes had no mail there in 30 days. Spam and trash are not searched.
+- A mailing group can replace the sender's address with its own. `from:<address>` and `from:@domain` then find nothing: watch the sender's name (`from:Acme Store`) or the subject.
 
 ## Handle a violation
 1. `rules.py violation log ID --source user --note "what happened"`.
@@ -56,4 +84,4 @@ A new session prints `REVIEW DUE` after 30 days or 20 rule changes since the las
 - `rules.py install init|upgrade|module|pack`: see INSTALL.md (`pack --list` shows the ready-made rule packs).
 
 ## Files in your project
-`RULES.md`, `rules/*.md`, `rules/_system/{meta,guards,checks,config}.json`, `CHANGELOG.md` (one line per change), `violations.jsonl`, `usage.jsonl`, `tests/`, `reviews/`, and `state/` (per-session scratch, safe to delete).
+`RULES.md`, `rules/*.md`, `rules/_system/{meta,guards,checks,config,lists}.json`, `CHANGELOG.md` (one line per change), `violations.jsonl`, `usage.jsonl`, `tests/`, `reviews/`, and `state/` (per-session scratch, safe to delete).

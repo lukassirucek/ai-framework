@@ -11,3 +11,4 @@ budget: 80
 - **D4** [M] Share results with the client only through the share script, in the client's language, with a dry run first.
 - **D5** [M] Mask account, card and IBAN numbers to the last four digits.
 - **D6** [M] Show customer names or logos on a site only with that customer's written consent, recorded in the customers doc.
+- **D7** [M] Read and write only the Drive folders in `rules.py drives list`; ask before using another or when the list is empty.

@@ -6,7 +6,7 @@
   "rules": [
     {
       "level": "M",
-      "text": "Keep the map of monitored mailboxes, their forwarding and the connected one in one documented place, not in prompts."
+      "text": "Monitor only the mailboxes in `rules.py mailboxes list`; keep their forwarding and the connected one in one documented map, not in prompts."
     },
     {
       "level": "M",
@@ -23,6 +23,10 @@
     {
       "level": "M",
       "text": "Create drafts only; send, reply or forward nothing until the user has seen exact recipients, subject and text."
+    },
+    {
+      "level": "M",
+      "text": "Run inbox checks through `rules.py inbox start`; report only new mail that matches `rules.py watch list`."
     }
   ]
 }

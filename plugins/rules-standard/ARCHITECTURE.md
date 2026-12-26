@@ -24,6 +24,9 @@ One entry, `engine/rules.py <command>`, imports `engine/rules_<command>.py` lazi
 | `rules_sync` | mirrors per tool and `REGISTRY.md` |
 | `rules_find`, `rules_violation` | search; violation log and summary |
 | `rules_add` | single writer: add, edit, merge, move, retire, promote, demote, with snapshot, rollback and new-error-only lint gate |
+| `rules_sites` | websites of the `browser-chrome-only` guard: changes rule, guard and cases together through the writer |
+| `rules_lists` | `recipients`, `mailboxes`, `watch`, `repos`, `drives`: values that rules point to, in `lists.json` |
+| `rules_inbox` | inbox check: builds the searches, locks the session (`state/inbox/lock-<session>`, read by the guard's `no_session_flag`), remembers reported IDs |
 | `rules_hook` | dispatcher for session-start, prompt, pre-tool, post-tool, stop |
 | `rules_guards`, `rules_checks` | guard evaluation; end-of-turn checks |
 | `rules_test` | guard and check test cases; coverage of guards by cases |
@@ -51,6 +54,7 @@ Errors are logged to `state/hook-errors.log` and exit 0. A critical guard that c
 - `guards.json`: `{id, rule, match{tool,canon,input,command,path}, decision, message, critical?, allow_if{script|flag|command_regex}} (a passed allow_if means the guard does not fire; it never auto-approves)` or `{type: permission, ask|deny}`; messages start with the rule ID.
 - `checks.json`: `{id, rule, if_changed, unless_changed, if_used_tool, run, message}`.
 - `config.json`: history glob, mirrors, session-start commands, standing phrases.
+- `lists.json`: `{recipients, mailboxes, watch, repos, drives}`, each a list of strings; may hold private addresses.
 - `tests/guards.jsonl`, `tests/checks.jsonl`: cases run by `rules.py test`.
 
 ## Dynamic loading

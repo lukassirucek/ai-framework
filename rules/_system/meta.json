@@ -28,6 +28,13 @@
       "load": "on-demand",
       "trigger": "research, web search, look up, documentation, fetch page"
     },
+    "mail-routing": {
+      "budget": 80,
+      "file": "rules/mail-routing.md",
+      "letter": "L",
+      "load": "on-demand",
+      "trigger": "mailbox, inbox, gmail label, email monitoring, forwarding, job mail"
+    },
     "memory-handover": {
       "budget": 80,
       "file": "rules/memory-handover.md",
@@ -162,6 +169,20 @@
       "replaced_by": null,
       "status": "active",
       "why": "Migrated from classic RULES F5"
+    },
+    "D7": {
+      "added": "2026-12-26",
+      "enforcer": null,
+      "home": "client-data-privacy",
+      "last_reviewed": "2026-12-26",
+      "level": "M",
+      "module": "client-data-privacy",
+      "origin": "user chat",
+      "quote": "Then also for rules that handle git repositories, and drive folders.",
+      "related": [],
+      "replaced_by": null,
+      "status": "active",
+      "why": "the user can list, add and remove Drive folders per project"
     },
     "E1": {
       "added": "2026-12-22",
@@ -331,6 +352,20 @@
       "status": "active",
       "why": "Two-repo model decided 2026-12-22; private words must never reach the public repo"
     },
+    "G8": {
+      "added": "2026-12-26",
+      "enforcer": null,
+      "home": "repos-and-releases",
+      "last_reviewed": "2026-12-26",
+      "level": "M",
+      "module": "repos-and-releases",
+      "origin": "user chat",
+      "quote": "Then also for rules that handle git repositories, and drive folders.",
+      "related": [],
+      "replaced_by": null,
+      "status": "active",
+      "why": "the user can list, add and remove repositories per project"
+    },
     "K1": {
       "added": "2026-12-22",
       "enforcer": null,
@@ -410,6 +445,90 @@
       "module": "knowledge-cache",
       "origin": "template pack knowledge-cache",
       "quote": "template pack knowledge-cache",
+      "related": [],
+      "replaced_by": null,
+      "status": "active",
+      "why": ""
+    },
+    "L1": {
+      "added": "2026-12-26",
+      "enforcer": null,
+      "home": "mail-routing",
+      "last_reviewed": "2026-12-26",
+      "level": "M",
+      "module": "mail-routing",
+      "origin": "template pack mail-routing",
+      "quote": "template pack mail-routing",
+      "related": [],
+      "replaced_by": null,
+      "status": "active",
+      "why": ""
+    },
+    "L2": {
+      "added": "2026-12-26",
+      "enforcer": null,
+      "home": "mail-routing",
+      "last_reviewed": "2026-12-26",
+      "level": "M",
+      "module": "mail-routing",
+      "origin": "template pack mail-routing",
+      "quote": "template pack mail-routing",
+      "related": [],
+      "replaced_by": null,
+      "status": "active",
+      "why": ""
+    },
+    "L3": {
+      "added": "2026-12-26",
+      "enforcer": null,
+      "home": "mail-routing",
+      "last_reviewed": "2026-12-26",
+      "level": "M",
+      "module": "mail-routing",
+      "origin": "template pack mail-routing",
+      "quote": "template pack mail-routing",
+      "related": [],
+      "replaced_by": null,
+      "status": "active",
+      "why": ""
+    },
+    "L4": {
+      "added": "2026-12-26",
+      "enforcer": null,
+      "home": "mail-routing",
+      "last_reviewed": "2026-12-26",
+      "level": "M",
+      "module": "mail-routing",
+      "origin": "template pack mail-routing",
+      "quote": "template pack mail-routing",
+      "related": [],
+      "replaced_by": null,
+      "status": "active",
+      "why": ""
+    },
+    "L5": {
+      "added": "2026-12-26",
+      "enforcer": null,
+      "home": "mail-routing",
+      "last_reviewed": "2026-12-26",
+      "level": "M",
+      "module": "mail-routing",
+      "origin": "template pack mail-routing",
+      "quote": "template pack mail-routing",
+      "related": [],
+      "replaced_by": null,
+      "status": "active",
+      "why": ""
+    },
+    "L6": {
+      "added": "2026-12-26",
+      "enforcer": null,
+      "home": "mail-routing",
+      "last_reviewed": "2026-12-26",
+      "level": "M",
+      "module": "mail-routing",
+      "origin": "template pack mail-routing",
+      "quote": "template pack mail-routing",
       "related": [],
       "replaced_by": null,
       "status": "active",
@@ -680,6 +799,20 @@
       "replaced_by": null,
       "status": "active",
       "why": "Every turn logs the user's prompt in the project's prompt history (read when returning to a project)."
+    },
+    "R5": {
+      "added": "2026-12-26",
+      "enforcer": "inbox-check-readonly",
+      "home": "core",
+      "last_reviewed": "2026-12-26",
+      "level": "H",
+      "module": "core",
+      "origin": "rules-standard install",
+      "quote": "installed guard template inbox-check-readonly",
+      "related": [],
+      "replaced_by": null,
+      "status": "active",
+      "why": "After `rules.py inbox start`, that session can only search and read mail and run the inbox commands."
     },
     "S1": {
       "added": "2026-12-22",

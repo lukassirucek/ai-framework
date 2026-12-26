@@ -23,6 +23,10 @@
     {
       "level": "M",
       "text": "Mask account, card and IBAN numbers to the last four digits."
+    },
+    {
+      "level": "M",
+      "text": "Read and write only the Drive folders in `rules.py drives list`; ask before using another or when the list is empty."
     }
   ]
 }

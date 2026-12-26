@@ -1,5 +1,6 @@
 """Instantiate and upgrade the rules system in a project.
-Usage: rules.py install init|upgrade [--root P] [--tools claude,gemini,antigravity,codex] [--guards a,b] [--dry-run] [--yes]
+Usage: rules.py install init|upgrade [--root P] [--tools claude,gemini,antigravity,codex] [--guards a,b]
+                                       [--chrome-sites a.com,b.org] [--dry-run] [--yes]
        rules.py install module <name> --letter F --trigger "a, b" [--root P]
 Every change is built in a staging copy first, shown as a diff, and only then copied into the project."""
 from __future__ import annotations
@@ -30,9 +31,10 @@ TOOL_DIR = {"claude": ".claude", "gemini": ".gemini", "antigravity": ".agents", 
 TOOL_EVENTS = ("pre-tool", "post-tool")
 MANAGED = ["RULES.md", "CLAUDE.md", "rules", ".claude/settings.json", ".claude/rules", ".claude/skills/rules-standard",
            ".claude/commands", ".gemini/settings.json", ".agents", ".githooks", ".codex/hooks.json", "AGENTS.md"]
-CLAUDE_COMMANDS = ("rule.md", "rules-review.md", "rules-stats.md")
+CLAUDE_COMMANDS = ("rule.md", "rules-review.md", "rules-stats.md", "inbox-check.md")
 OURS = re.compile(r'rules\.py"? hook ')
 DEFAULT_GUARDS = ["protected-rules"]
+CHROME_GUARD = "browser-chrome-only"
 STANDARD = "1.0"
 HOOK_NAME = "rules-standard"
 
@@ -308,7 +310,45 @@ def _install_check(stg: Path, plugin: Path, name: str, path: Path) -> None:
         tp.write_text(old + sub(cases.read_text(encoding="utf-8")), encoding="utf-8")
 
 
-def _install_guard(stg: Path, plugin: Path, name: str, tools: list[str] | None = None) -> None:
+def parse_sites(text: str) -> list[str]:
+    """Domains from a comma- or space-separated answer; full URLs are cut down to their domain. Empty: all browsing."""
+    out: list[str] = []
+    for raw in re.split(r"[,\s]+", text.strip()):
+        if not raw:
+            continue
+        host = re.sub(r"^[a-z][a-z0-9+.-]*://", "", raw.lower())
+        host = re.sub(r"^(\*\.|www\.)", "", re.split(r"[/?#:]", host)[0]).rstrip(".")
+        if not re.fullmatch(r"([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]([a-z0-9-]*[a-z0-9])?", host):
+            raise lib.RulesError(f"'{raw}' is not a website domain (expected something like example.com)")
+        if host not in out:
+            out.append(host)
+    return out
+
+
+def _render(text: str, rid: str, sites: list[str]) -> str:
+    """Fill the placeholders of a JSON template (the regex is escaped for use inside a JSON string)."""
+    text = text.replace("{{rule}}", rid)
+    if sites:
+        pattern = json.dumps("|".join(re.escape(s) for s in sites))[1:-1]
+        text = (text.replace("{{sites_regex}}", pattern).replace("{{sites}}", ", ".join(sites))
+                .replace("{{site}}", sites[0]))
+    return text
+
+
+def fill_guard(plugin: Path, name: str, rid: str, sites: list[str]) -> dict:
+    """A guard template with its placeholders filled; with sites, its `with_sites` variant."""
+    t = json.loads(_render(_tpl(plugin, "guards", f"{name}.json"), rid, sites))
+    return {**t, **t["with_sites"]} if sites else t
+
+
+def guard_cases(plugin: Path, name: str, rid: str, sites: list[str]) -> str:
+    p = plugin / TEMPLATES / "tests" / (f"{name}.sites.jsonl" if sites else f"{name}.jsonl")
+    return _render(p.read_text(encoding="utf-8"), rid, sites) if p.exists() else ""
+
+
+def _install_guard(stg: Path, plugin: Path, name: str, tools: list[str] | None = None,
+                   sites: list[str] | None = None) -> None:
+    """sites (only for templates with a `with_sites` variant): None = not given, [] = everywhere, else these domains."""
     import rules_lint
     path = plugin / TEMPLATES / "guards" / f"{name}.json"
     if not path.exists():
@@ -320,14 +360,19 @@ def _install_guard(stg: Path, plugin: Path, name: str, tools: list[str] | None =
     guards_data = lib.read_json(sysdir / "guards.json")
     have = {g.get("id") for g in guards_data["guards"]}
     raw = json.loads(path.read_text(encoding="utf-8"))
+    listed = sites if sites and "with_sites" in raw else []
     if all(g["id"] in have for g in raw["guards"]):
+        if sites is not None and "with_sites" in raw:
+            old = {g.get("id"): g.get("match") for g in guards_data["guards"]}
+            if any(old[g["id"]] != g["match"] for g in fill_guard(plugin, name, "-", listed)["guards"]):
+                raise lib.RulesError(f"{name} is already installed with other websites; "
+                                     "change them with: rules.py sites add|remove|all")
         return
     meta = lib.read_json(sysdir / "meta.json")
     core_p = stg / "RULES.md"
     core = core_p.read_text(encoding="utf-8")
     rid = _next_rule_id(core, meta)
-    sub = lambda s: s.replace("{{rule}}", rid)                      # noqa: E731
-    tpl = json.loads(sub(path.read_text(encoding="utf-8")))
+    tpl = fill_guard(plugin, name, rid, listed)
     enforcer = tpl["id"]
     if enforcer not in {g["id"] for g in tpl["guards"]}:
         raise lib.RulesError(f"guard template {name}: no entry has the template id {enforcer}")
@@ -350,11 +395,11 @@ def _install_guard(stg: Path, plugin: Path, name: str, tools: list[str] | None =
                           "last_reviewed": today, "replaced_by": None, "related": []}
     lib.write_json(sysdir / "meta.json", meta)
     _changelog(stg, "add", rid, "core", tpl.get("level", "H"), f"installed guard template {name}")
-    cases = plugin / TEMPLATES / "tests" / f"{name}.jsonl"
-    if cases.exists():
+    cases = guard_cases(plugin, name, rid, listed)
+    if cases:
         tp = sysdir / "tests" / "guards.jsonl"
         old = tp.read_text(encoding="utf-8") if tp.exists() else ""
-        tp.write_text(old + sub(cases.read_text(encoding="utf-8")), encoding="utf-8")
+        tp.write_text(old + cases, encoding="utf-8")
 
 
 def _claude_assets(stg: Path, root: Path, plugin: Path) -> None:
@@ -435,7 +480,7 @@ def _commit(stg: Path, root: Path, rels: list[str]) -> None:
 
 
 def _run(root: Path, tools: list[str], guards: list[str], plugin: Path, create_data: bool, dry_run: bool,
-         assume_yes: bool) -> list[str]:
+         assume_yes: bool, sites: list[str] | None = None) -> list[str]:
     root = Path(root)
     bad = [t for t in tools if t not in NAMES]
     if bad:
@@ -448,7 +493,7 @@ def _run(root: Path, tools: list[str], guards: list[str], plugin: Path, create_d
         if create_data:
             _init_data(stg, plugin, tools)
             for g in guards:
-                _install_guard(stg, plugin, g, tools)
+                _install_guard(stg, plugin, g, tools, sites)
         _wire_hooks(stg, root, plugin, tools)
         if "claude" in tools:
             _claude_assets(stg, root, plugin)
@@ -484,10 +529,13 @@ def detect_tools(root: Path) -> list[str]:
 
 
 def init(root: Path, tools: list[str] | None = None, guards: list[str] | None = None, dry_run: bool = False,
-         assume_yes: bool = False, plugin_dir: Path | None = None) -> list[str]:
+         assume_yes: bool = False, plugin_dir: Path | None = None, chrome_sites: list[str] | None = None) -> list[str]:
     root = Path(root)
-    return _run(root, tools or detect_tools(root), DEFAULT_GUARDS if guards is None else guards,
-                Path(plugin_dir or PLUGIN), True, dry_run, assume_yes)
+    guards = DEFAULT_GUARDS if guards is None else guards
+    if chrome_sites is not None and CHROME_GUARD not in guards:
+        raise lib.RulesError(f"--chrome-sites needs {CHROME_GUARD} in --guards")
+    return _run(root, tools or detect_tools(root), guards,
+                Path(plugin_dir or PLUGIN), True, dry_run, assume_yes, chrome_sites)
 
 
 def upgrade(root: Path, dry_run: bool = False, assume_yes: bool = False, plugin_dir: Path | None = None) -> list[str]:
@@ -610,6 +658,20 @@ def install_pack(root: Path, name: str, letter: str | None = None, plugin_dir: P
 
 
 # ---------------------------------------------------------------- CLI
+def _ask_sites(root: Path, assume_yes: bool) -> list[str] | None:
+    """Setup question for the Chrome guard; without a terminal (or with --yes) say which default applies."""
+    have = lib.read_json(root / lib.SYSTEM / "guards.json", {"guards": []})["guards"]
+    if any(g.get("id") == CHROME_GUARD for g in have):
+        return None
+    if assume_yes or not sys.stdin.isatty():
+        print(f"rules install: {CHROME_GUARD} applies to all browsing; to limit it pass --chrome-sites a.com,b.org",
+              file=sys.stderr)
+        return None
+    tpl = json.loads(_tpl(PLUGIN, "guards", f"{CHROME_GUARD}.json"))
+    print(tpl["with_sites"]["ask"] + "\n> ", end="", flush=True)
+    return parse_sites(sys.stdin.readline())
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="rules.py install")
     sub = ap.add_subparsers(dest="cmd")
@@ -621,6 +683,7 @@ def main(argv: list[str]) -> int:
         if name == "init":
             p.add_argument("--tools")
             p.add_argument("--guards")
+            p.add_argument("--chrome-sites", help="websites for browser-chrome-only; empty or omitted: all browsing")
     k = sub.add_parser("pack")
     k.add_argument("name", nargs="?")
     k.add_argument("--list", action="store_true")
@@ -661,7 +724,10 @@ def main(argv: list[str]) -> int:
             if tools and any(t not in NAMES for t in tools):
                 print(f"rules install: unknown tool in {a.tools} (choose from {', '.join(NAMES)})", file=sys.stderr)
                 return 2
-            diffs = init(root, tools, guards, a.dry_run, a.yes)
+            sites = None if a.chrome_sites is None else parse_sites(a.chrome_sites)
+            if sites is None and CHROME_GUARD in (guards or []):
+                sites = _ask_sites(root, a.yes)
+            diffs = init(root, tools, guards, a.dry_run, a.yes, chrome_sites=sites)
         else:
             diffs = upgrade(root, a.dry_run, a.yes)
     except lib.RulesError as e:

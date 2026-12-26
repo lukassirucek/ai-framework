@@ -31,6 +31,10 @@
     {
       "level": "M",
       "text": "Log each publish with its files and as-of date; if the drive is unreachable, say so and do not claim it was published."
+    },
+    {
+      "level": "M",
+      "text": "Publish only to the folders in `rules.py drives list`; ask when it is empty or holds several that fit."
     }
   ]
 }

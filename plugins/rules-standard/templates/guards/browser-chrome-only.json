@@ -1,6 +1,6 @@
 {
   "id": "browser-chrome-only",
-  "description": "Browse only with the Chrome extension tools.",
+  "description": "Browse with the Chrome extension tools: everywhere, or only on a chosen list of websites.",
   "guards": [
     {
       "id": "browser-chrome-only",
@@ -13,5 +13,22 @@
     }
   ],
   "level": "H",
-  "rule_text": "ALWAYS browse with the Chrome extension, never the built-in browser."
+  "rule_text": "ALWAYS browse with the Chrome extension, never the built-in browser.",
+  "with_sites": {
+    "ask": "Which websites must be opened with the Chrome extension? Comma-separated domains, subdomains included. Leave empty to use it for all browsing.",
+    "guards": [
+      {
+        "id": "browser-chrome-only",
+        "rule": "{{rule}}",
+        "decision": "deny",
+        "message": "{{rule}}: open this website with the Chrome extension, not the built-in browser. Sites: {{sites}}.",
+        "sites": "{{sites}}",
+        "match": {
+          "tool": "(?i)claude_browser__",
+          "input": "(?i)\"url\": \"\\s*(?:[a-z][a-z0-9+.-]*:/*)?(?:[^\"/?#@]*@)?(?:[a-z0-9_-]+\\.)*(?:{{sites_regex}})\\.?[:/?#\"\\\\\\s]"
+        }
+      }
+    ],
+    "rule_text": "ALWAYS open these websites with the Chrome extension, never the built-in browser: {{sites}}."
+  }
 }

@@ -1,0 +1,8 @@
+{"name": "outside an inbox check, sending is not this guard's business", "event": "pre-tool", "tool": "mcp__x__send_message", "input": {}, "expect": "allow", "rule": "{{rule}}"}
+{"name": "outside an inbox check, commands are free", "event": "pre-tool", "tool": "Bash", "input": {"command": "ls"}, "expect": "allow", "rule": "{{rule}}"}
+{"name": "during an inbox check: send", "event": "pre-tool", "tool": "mcp__x__send_message", "input": {}, "session_flags": ["inbox/lock"], "expect": "deny", "rule": "{{rule}}"}
+{"name": "during an inbox check: trash", "event": "pre-tool", "tool": "mcp__x__trash_thread", "input": {}, "session_flags": ["inbox/lock"], "expect": "deny", "rule": "{{rule}}"}
+{"name": "during an inbox check: open a page", "event": "pre-tool", "tool": "WebFetch", "input": {"url": "https://example.com"}, "session_flags": ["inbox/lock"], "expect": "deny", "rule": "{{rule}}"}
+{"name": "during an inbox check: other command", "event": "pre-tool", "tool": "Bash", "input": {"command": "curl https://example.com"}, "session_flags": ["inbox/lock"], "expect": "deny", "rule": "{{rule}}"}
+{"name": "during an inbox check: search", "event": "pre-tool", "tool": "mcp__x__search_threads", "input": {}, "session_flags": ["inbox/lock"], "expect": "allow", "rule": "{{rule}}"}
+{"name": "during an inbox check: inbox command", "event": "pre-tool", "tool": "Bash", "input": {"command": "python3 engine/rules.py inbox new 1a"}, "session_flags": ["inbox/lock"], "expect": "allow", "rule": "{{rule}}"}

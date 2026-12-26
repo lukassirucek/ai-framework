@@ -39,6 +39,10 @@
     {
       "level": "M",
       "text": "If the connector cannot move files, do not retry: report the folders with links; never delete, and never claim a move that did not happen."
+    },
+    {
+      "level": "M",
+      "text": "Take batches only from the folders in `rules.py drives list`; ask when it is empty."
     }
   ]
 }

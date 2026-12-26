@@ -69,6 +69,10 @@ def _allowed(g: dict, e: Event, root: Path) -> bool:
         return re.fullmatch(a["command_regex"], command_of(e)) is not None
     if "flag" in a:
         return (root / lib.SYSTEM / "state" / a["flag"]).exists()
+    if "no_session_flag" in a:                        # the guard applies only in a session that set this flag
+        if a["no_session_flag"] in e.flags:
+            return False
+        return not (e.session_id and (root / lib.SYSTEM / "state" / f"{a['no_session_flag']}-{e.session_id}").exists())
     if "script" in a:
         try:
             r = subprocess.run(a["script"], shell=True, input=json.dumps(dataclasses.asdict(e)),

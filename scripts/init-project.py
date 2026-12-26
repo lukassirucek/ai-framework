@@ -12,7 +12,8 @@ Subcommands (all that move or write default to a dry run; add --go to act):
   archive --label L PATH... [--go]
                                  move each PATH into _to_delete/<L>/<PATH> (git-ignored); never deletes
   reset --label L [--keep-prompt-since YYYY-MM-DD] [--keep FILE...] [--go]
-                                 archive the old project's history, handovers, .tmp and project memory into
+                                 archive the old project's history, handovers, .tmp, rule lists (recipients,
+                                 mailboxes, repos, drives) and project memory into
                                  _to_delete/<L>/ and write fresh empty files: history/README.md stays,
                                  memory/HANDOVER.md, memory/{claude,gemini,shared}/MEMORY.md are recreated
                                  (index lines whose file is kept stay). With --keep-prompt-since, history
@@ -121,6 +122,10 @@ def cmd_reset(a):
             if f == "MEMORY.md" or rel(p) in keep:
                 continue
             move(p, a.label, a.go)
+    # the old project's recipients, mailboxes, watch list, repos, Drive folders, and the mail it already reported
+    for old in ("rules/_system/lists.json", "rules/_system/state/inbox"):
+        if os.path.exists(os.path.join(ROOT, old)):
+            move(old, a.label, a.go)
     tmp = os.path.join(ROOT, ".tmp")
     for f in sorted(os.listdir(tmp)) if os.path.isdir(tmp) else []:
         move(os.path.join(".tmp", f), a.label, a.go)

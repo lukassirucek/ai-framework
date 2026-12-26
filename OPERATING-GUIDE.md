@@ -24,6 +24,7 @@ Cheat sheet. Rules are in `RULES.md`; nothing leaves the machine without your OK
 | `/setup` | Status email address, confirmed twice |
 | `/init-project` | Initialise a new project from a copy of this framework (`INIT.md`) |
 | "Add / change a rule …" / "from now on always …" | `/rule <the rule>` or `python3 plugins/rules-standard/engine/rules.py add --module <m> --level <H|S|C|M> --text … --origin "<your words, verbatim>" --why …` (also `edit`, `retire`, `move`); it updates `RULES.md`, the module, the mirrors and the registry, and lints. Never edit rule files by hand (guard R1). Guide: `plugins/rules-standard/USER-GUIDE.md` |
+| "Check the inboxes" | `/inbox-check` in a session of its own (it locks that session to reading), also run by the scheduled task; lists: `rules.py mailboxes`, `rules.py watch` |
 | "Rules review" / "rule stats" | `/rules-review` (proposals, at most 4 per dialog) · `/rules-stats` (budgets, violations) |
 | "Publish the framework" (framework folder only) | `python3 scripts/framework-public.py build -m "…"` dry run (refuses private words), shown to you; on your OK `--go`, then you push: `git push framework` |
 | "Push the working copy" (framework folder only) | `git push private <branch>` on your OK (runs outside the sandbox) |

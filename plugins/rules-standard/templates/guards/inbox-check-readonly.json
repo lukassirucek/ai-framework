@@ -1,0 +1,33 @@
+{
+  "id": "inbox-check-readonly",
+  "description": "After `rules.py inbox start`, that session can only search and read mail and run the inbox commands.",
+  "guards": [
+    {
+      "id": "inbox-check-readonly",
+      "rule": "{{rule}}",
+      "decision": "deny",
+      "message": "{{rule}}: this session runs an inbox check and can only read mail.",
+      "match": {
+        "tool": "^(?!(Bash|Read|Grep|Glob|ToolSearch)$|mcp__.+__(search_threads|get_thread|get_message|list_labels)$)"
+      },
+      "allow_if": {
+        "no_session_flag": "inbox/lock"
+      }
+    },
+    {
+      "id": "inbox-check-commands",
+      "rule": "{{rule}}",
+      "decision": "deny",
+      "message": "{{rule}}: an inbox check runs only `rules.py inbox` and the prompt log.",
+      "match": {
+        "canon": "shell",
+        "command": "^(?!python3 [\\w./-]*rules\\.py inbox (start|new|done)( [\\w-]+)*\\s*$|python3 [\\w./-]*prompt-log\\.py summarize [^;&|`$<>\\\\\\n]*$)"
+      },
+      "allow_if": {
+        "no_session_flag": "inbox/lock"
+      }
+    }
+  ],
+  "level": "H",
+  "rule_text": "NEVER send, change or click anything during an inbox check; read and report only."
+}
