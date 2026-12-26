@@ -36,7 +36,8 @@ def _today() -> datetime.date:
     return datetime.date.today()
 
 
-def lint(root: Path) -> list[Finding]:
+def lint(root: Path, project: Path | None = None) -> list[Finding]:
+    """project: the real folder when root is a temporary copy without the other project files; paths may exist in either."""
     root = Path(root)
     out: list[Finding] = []
 
@@ -100,7 +101,7 @@ def lint(root: Path) -> list[Finding]:
         for p in BACKTICK_PATH.findall(r.text):
             if any(c in p for c in "<>*{}") or "://" in p or p.endswith("/"):
                 continue
-            if not (root / p).exists():
+            if not any((d / p).exists() for d in (root, Path(project or root))):
                 add("L10", "error", r.id, f"{r.id}: path {p} does not exist")
         if "NEVER" in r.text and r.level in ("S", "M"):
             add("L20", "warn", r.id, f"{r.id}: NEVER only belongs in H or C rules")
@@ -209,7 +210,7 @@ def _lint_index(root: Path) -> list:
                            text=True, timeout=120)
         if r.returncode != 0:
             return lint(root)
-        return lint(Path(t))
+        return lint(Path(t), root)
 
 
 def main(argv: list[str]) -> int:

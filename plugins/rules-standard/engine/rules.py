@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Entry point: python3 rules.py <lint|sync|find|violation|review|test|install|hook|export|sites|inbox|recipients|mailboxes|watch|repos|drives|add|edit|merge|move|retire|promote|demote> [args]."""
+"""Entry point: python3 rules.py <lint|sync|find|violation|review|test|install|hook|export|sites|settings|inbox|recipients|mailboxes|watch|repos|drives|add|edit|merge|move|retire|promote|demote> [args]."""
 from __future__ import annotations
 
 import importlib
@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 WRITER_OPS = ("add", "edit", "merge", "move", "retire", "promote", "demote")      # all handled by rules_add
 LISTS = ("recipients", "mailboxes", "watch", "repos", "drives")                   # all handled by rules_lists
-COMMANDS = ("lint", "sync", "find", "violation", "review", "test", "install", "hook", "export", "sites", "inbox") + LISTS + WRITER_OPS
+COMMANDS = ("lint", "sync", "find", "violation", "review", "test", "install", "hook", "export", "sites", "settings", "inbox") + LISTS + WRITER_OPS
 
 
 def main(argv: list[str]) -> int:

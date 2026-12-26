@@ -32,7 +32,7 @@ RUNNERS = {"xargs", "eval", "source", ".", "sh", "bash", "zsh", "exec", "env", "
 GIT_READ = {"status", "log", "diff", "show", "ls-files", "grep", "blame", "rev-parse", "describe", "shortlog", "ls-tree",
             "merge-base", "check-ignore"}
 RULES_CMDS = {"add", "edit", "merge", "move", "retire", "promote", "demote", "violation", "review", "sync", "install", "lint",
-              "find", "test"}
+              "find", "test", "settings"}
 SCRIPTS = {"prompt-log.py": {"add", "summarize", "exchange", "show", "path"},          # scripts that write only their own files
            "memory-handover.py": {"write", "status", "read", "ack"},
            "status-email.py": {"show", "check", "subject", "to", "due", "mark-sent"},

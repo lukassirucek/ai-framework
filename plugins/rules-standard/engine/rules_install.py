@@ -202,11 +202,11 @@ def _changelog(stg: Path, op: str, rid: str, home: str, level: str, note: str) -
                  encoding="utf-8")
 
 
-def _errors(root: Path) -> set[tuple]:
+def _errors(root: Path, project: Path | None = None) -> set[tuple]:
     import rules_lint
     if not (root / lib.SYSTEM).is_dir():
         return set()
-    return {(f.code, f.rule, f.message) for f in rules_lint.lint(root) if f.severity == "error"}
+    return {(f.code, f.rule, f.message) for f in rules_lint.lint(root, project) if f.severity == "error"}
 
 
 # ---------------------------------------------------------------- staging
@@ -532,7 +532,7 @@ def _run(root: Path, tools: list[str], guards: list[str], plugin: Path, create_d
         rules_sync.sync(stg, write=True)
         if create_data:
             import rules_test
-            new = _errors(stg) - before
+            new = _errors(stg, root) - before
             if new:
                 raise lib.RulesError("install would introduce lint errors: " + "; ".join(sorted(m for _, _, m in new)))
             failed = [r["name"] for r in rules_test.run_tests(stg) if not r["ok"]]
@@ -642,7 +642,7 @@ def new_module(root: Path, name: str, letter: str, trigger: str, load: str = "on
         lib.write_json(sysdir / "meta.json", meta)
         _changelog(stg, "module", "-", name, "-", trigger.strip())
         rules_sync.sync(stg, write=True)
-        new = _errors(stg) - before
+        new = _errors(stg, root) - before
         if new:
             raise lib.RulesError("module would introduce lint errors: " + "; ".join(sorted(m for _, _, m in new)))
         for rel_changed, _ in _diffs(stg, root):

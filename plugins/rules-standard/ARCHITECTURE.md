@@ -25,6 +25,7 @@ One entry, `engine/rules.py <command>`, imports `engine/rules_<command>.py` lazi
 | `rules_find`, `rules_violation` | search; violation log and summary |
 | `rules_add` | single writer: add, edit, merge, move, retire, promote, demote, with snapshot, rollback and new-error-only lint gate |
 | `rules_sites` | websites of the `browser-chrome-only` guard: changes rule, guard and cases together through the writer |
+| `rules_settings` | edits of `CLAUDE.md` and the Claude and Gemini settings files from a draft, through the writer's snapshot and lint gate |
 | `rules_lists` | `recipients`, `mailboxes`, `watch`, `repos`, `drives`: values that rules point to, in `lists.json` |
 | `rules_inbox` | inbox check: builds the searches, locks the session (`state/inbox/lock-<session>`, read by the guard's `no_session_flag`), remembers reported IDs |
 | `rules_hook` | dispatcher for session-start, prompt, pre-tool, post-tool, stop |

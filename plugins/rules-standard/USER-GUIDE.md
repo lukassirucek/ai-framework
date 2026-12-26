@@ -27,6 +27,17 @@ The plugin does not write your prompt history; your tool or project does. `histo
 
 To make logging enforced, install the check: `rules.py install init --guards protected-rules,prompt-history`. It adds an S rule and an end-of-turn check that fails when no `history/prompts-user-*.md` file changed during the turn; the agent is blocked once and must log the prompt, and a second failure is recorded as a violation. Edit the glob in `rules/_system/checks.json` if your history lives elsewhere. Works on every tool that has hooks (Claude Code, Gemini CLI, Antigravity, Codex).
 
+## Change CLAUDE.md or tool settings
+The protection guard closes `CLAUDE.md`, `.claude/settings.json`, `.claude/settings.local.json` and `.gemini/settings.json` to direct edits by agents. Ask in chat; the agent writes the whole new text to a draft file and runs:
+
+`rules.py settings FILE --draft PATH --origin "<your request, at least five words>"` (`--dry-run` shows the diff and what is needed)
+
+- Your request alone is enough for `CLAUDE.md`, for plain keys (Claude: `model`, `language`, `outputStyle`, `plansDirectory`, `cleanupPeriodDays`, `attribution`, `includeCoAuthoredBy`, `spinnerTipsEnabled`; Gemini: `model`, `ui`), and for adding `ask` or `deny` permissions.
+- Every other settings key can loosen protection or run commands (other permissions, hooks, sandbox, environment), so it also needs `--confirm-1` and `--confirm-2` as in "Change a rule".
+- Removing, changing or disabling the rules hooks is refused even with confirmations. Do that by hand.
+- The rules import in `CLAUDE.md` is put back if the draft leaves it out. A failed check restores the old file.
+- In a sandboxed shell that may not write the settings files, the command has to run outside the sandbox.
+
 ## Guards and checks
 - Starter guards come from `rules.py install init --guards NAME`. They are tested by cases in `rules/_system/tests/guards.jsonl` (`rules.py test`, `rules.py test --only ID`).
 - `browser-chrome-only` covers all browsing, or only the websites given at setup (`--chrome-sites`, see INSTALL.md). With a list, the guard sees the address a tool call opens, not a link clicked inside the built-in browser.
