@@ -10,5 +10,6 @@
 {"name": "commit message that mentions the rules", "event": "pre-tool", "tool": "Bash", "input": {"command": "git commit -m 'Update the rules\n\nCo-Authored-By: Claude <noreply@anthropic.com>'"}, "expect": "allow", "rule": "{{rule}}"}
 {"name": "read rules and drop errors", "event": "pre-tool", "tool": "Bash", "input": {"command": "cat RULES.md 2>/dev/null; ls rules"}, "expect": "allow", "rule": "{{rule}}"}
 {"name": "write after changing folder", "event": "pre-tool", "tool": "Bash", "input": {"command": "cd rules && echo x > jobs.md"}, "expect": "deny", "rule": "{{rule}}"}
+{"name": "delete through find", "event": "pre-tool", "tool": "Bash", "input": {"command": "find rules -name '*.md' -delete"}, "expect": "deny", "rule": "{{rule}}"}
 {"name": "read rules", "event": "pre-tool", "tool": "Bash", "input": {"command": "cat RULES.md"}, "expect": "allow", "rule": "{{rule}}"}
 {"name": "write elsewhere", "event": "pre-tool", "tool": "Write", "input": {"file_path": "docs/a.md"}, "expect": "allow", "rule": "{{rule}}"}

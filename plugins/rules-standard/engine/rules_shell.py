@@ -36,6 +36,7 @@ RULES_CMDS = {"add", "edit", "merge", "move", "retire", "promote", "demote", "vi
 SCRIPTS = {"prompt-log.py": {"add", "summarize", "exchange", "show", "path"},          # scripts that write only their own files
            "memory-handover.py": {"write", "status", "read", "ack"},
            "status-email.py": {"show", "check", "subject", "to", "due", "mark-sent"},
+           "framework-public.py": {"build", "scan", "status"},      # git objects and its own refs, never the working files
            "knowledge-add.py": None, "knowledge-find.py": None, "rules.py": RULES_CMDS}
 SED_PRINT = re.compile(r"(\d+|\$)(,(\d+|\$))?p(;(\d+|\$)(,(\d+|\$))?p)*")
 PLAIN = re.compile(r"[^\s'\"\\$`;&|<>(){}\[\]*?~#^!]+")

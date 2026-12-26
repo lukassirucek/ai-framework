@@ -18,6 +18,8 @@ ALLOWED = [
     "python3 scripts/knowledge-find.py 'rules hooks'",
     "cd /tmp/p && python3 scripts/prompt-log.py summarize --prompt 'the rules' --summary 'x'",
     "python3 scripts/prompt-log.py add --prompt - <<'EOF'\nit's about the rules; `rm RULES.md` > x\nEOF",
+    'python3 scripts/framework-public.py build --source main -m "Rules guard: x > y" --go && python3 scripts/framework-public.py scan',
+    "grep -rn -e -delete rules",
     # commit messages
     f"git commit -m 'Update the rules guard\n\n{TRAILER}'",
     f"git add plugins && git commit -m \"$(cat <<'EOF'\nRules: don't block > install (x)\n\n{TRAILER}\nEOF\n)\" && git status",
@@ -52,7 +54,9 @@ BLOCKED = [
     "F=RULES.md; rm $F", "for f in rules/*; do rm $f; done", "echo RULES.md | xargs rm", "ls rules; xargs rm < list",
     "ls rules; (cd rules; rm a)", "eval 'rm RULES.md'", "sh -c 'rm RULES.md'", "cat rules/jobs.md > .tmp/x; eval $X",
     # read commands that can write or run things
-    "find rules -name '*.md' -delete; rm y", "find rules -exec rm {} +", "find rules -fprint RULES.md; echo rm", "sort -o RULES.md x; rm y",
+    "find rules -name '*.md' -delete; rm y",
+    "find rules -delete", "find . -name RULES.md -delete", "find docs -fprint RULES.md", "find docs -fprintf RULES.md x", "find docs -fls RULES.md",
+    "python3 scripts/framework-public.py build -m 'rules' --go; rm RULES.md", "python3 scripts/framework-public.py install --go rules", "find rules -exec rm {} +", "find rules -fprint RULES.md; echo rm", "sort -o RULES.md x; rm y",
     "sort --output=RULES.md x; rm y", "rg --pre 'rm RULES.md' x; ls > /dev/null", "sed -i s/a/b/ RULES.md", "sed -n 'w RULES.md' x",
     "sed -n 1p x -i RULES.md", "git diff --output=RULES.md; rm x", "git -c core.hooksPath=/tmp commit -m 'rm'", "git checkout RULES.md",
     "git grep -Orm x RULES.md > .tmp/x", "tee RULES.md", "cp x RULES.md", "cp /tmp/RULES.md .", "cp -r /tmp/rules .", "mv RULES.md x",

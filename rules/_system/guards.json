@@ -35,7 +35,7 @@
       "id": "protected-rules-shell",
       "match": {
         "canon": "shell",
-        "command": "(?is)^(?=.*(RULES\\.md|(?<![\\w.-])rules(?![\\w.-])|CLAUDE\\.md|\\.gemini/settings\\.json|\\.agents\\b|\\.claude/settings(\\.local)?\\.json|\\.githooks\\b|history/prompts-user|core\\.hooksPath))(?=.*(>|\\btee\\b|\\bsed\\b|\\bperl\\b|\\bpython3?\\b|\\bnode\\b|\\bruby\\b|\\b(mv|cp|rm|rmdir|truncate|dd|ln|install|touch|chmod|chown|patch|ed|ex)\\b|\\bgit +(checkout|restore|reset|clean|stash|config)\\b))"
+        "command": "(?is)^(?=.*(RULES\\.md|(?<![\\w.-])rules(?![\\w.-])|CLAUDE\\.md|\\.gemini/settings\\.json|\\.agents\\b|\\.claude/settings(\\.local)?\\.json|\\.githooks\\b|history/prompts-user|core\\.hooksPath))(?=.*(>|\\btee\\b|\\bsed\\b|\\bperl\\b|\\bpython3?\\b|\\bnode\\b|\\bruby\\b|\\b(mv|cp|rm|rmdir|truncate|dd|ln|install|touch|chmod|chown|patch|ed|ex)\\b|(?<![\\w-])-(delete|fprint0?|fprintf|fls)\\b|\\bgit +(checkout|restore|reset|clean|stash|config)\\b))"
       },
       "message": "R1: rules files change only through rules.py (add, edit, merge, move, retire, promote, demote).",
       "rule": "R1"
