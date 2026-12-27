@@ -237,14 +237,67 @@ def text_of(x):
         return json.dumps(x, ensure_ascii=False)
     return str(x)
 
+def flat(x):
+    return " ".join(SECRET.sub("[REDACTED]", str(x or "")).split())
+
+def this_week(who):
+    try:
+        return open(hist_path(who, dt.datetime.now().astimezone())[0], encoding="utf-8").read()
+    except OSError:
+        return ""
+
 def seen_recently(who, response):
     """True if this response text is already in this week's file for the agent (dedupe PostToolUse vs SubagentStop)."""
+    snippet = flat(response)[:120]
+    return bool(snippet) and snippet in flat(this_week(who))
+
+def logged_at(who, prompt):
+    """Date and time of this week's last entry in the agent's file that holds this prompt, or ''."""
+    parts, found = ENTRY.split(this_week(who)), ""
+    for k in range(1, len(parts), 4):
+        m = re.search(r"\*\*Prompt:\*\*\n(`{3,})\n(.*?)\n\1\n", parts[k + 3], re.S)
+        if m and flat(m.group(2)) == flat(prompt):
+            found = "%s %s" % (parts[k], parts[k + 1])
+    return found
+
+RELAYED = re.compile(r"\AThe coordinator sent a message while you were working:\n")
+HANDED_BACK = "report was delivered to you as a message from"
+STILL_RUNNING = "(started in the background; the answer is logged in its own entry when the agent stops)"
+
+def agent_file(data, agent_id, ext):
+    """Claude Code keeps a subagent's transcript and its description next to the session's transcript."""
+    if ext == ".jsonl" and data.get("agent_transcript_path"):
+        return data["agent_transcript_path"]
+    base = re.sub(r"\.jsonl$", "", data.get("transcript_path") or "")
+    if not base or not re.fullmatch(r"[\w-]+", str(agent_id or "")):
+        return ""
+    return os.path.join(base, "subagents", "agent-%s%s" % (agent_id, ext))
+
+def last_exchange(path):
+    """(last prompt the agent received, its report through SubagentHandback after that prompt) from its transcript. Best effort."""
+    prompt = report = ""
     try:
-        path = hist_path(who, dt.datetime.now().astimezone())[0]
-        snippet = " ".join(response.split())[:120]
-        return os.path.exists(path) and snippet and snippet in " ".join(open(path, encoding="utf-8").read().split())
-    except Exception:
-        return False
+        for line in open(path, encoding="utf-8", errors="replace"):
+            try:
+                o = json.loads(line)
+            except ValueError:
+                continue
+            content = (o.get("message") or {}).get("content") if isinstance(o, dict) else None
+            if o.get("type") == "assistant" and isinstance(content, list):
+                for c in content:
+                    if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("name") == "SubagentHandback":
+                        report = text_of((c.get("input") or {}).get("message")) or report
+            if o.get("type") != "user" or o.get("isCompactSummary"):
+                continue
+            if o.get("isMeta") and (o.get("origin") or {}).get("kind") != "coordinator":      # reminders, notifications
+                continue
+            text = content if isinstance(content, str) else "\n".join(
+                c.get("text", "") for c in content or [] if isinstance(c, dict) and c.get("type") == "text")
+            if text.strip() and not text.startswith("[Request interrupted by user"):
+                prompt, report = RELAYED.sub("", text), ""
+    except OSError:
+        pass
+    return prompt, report
 
 def hook_agent(data):
     ev = data.get("hook_event_name", "")
@@ -252,20 +305,39 @@ def hook_agent(data):
     ti = data.get("tool_input") or {}
     sender = data.get("agent_type") or "claude"
     if ev == "SubagentStop":
-        who = slug(data.get("agent_type"), "subagent")
-        resp = text_of(data.get("last_assistant_message"))
+        if not data.get("agent_type"):       # Claude Code's own helpers (context summary, recap, suggested prompt): nobody delegated these
+            return
+        who = slug(data.get("agent_type"))
+        prompt, report = last_exchange(agent_file(data, data.get("agent_id"), ".jsonl"))
+        resp = report or text_of(data.get("last_assistant_message"))
         if resp and not seen_recently(who, resp):
-            add(who, "(prompt not captured by SubagentStop; see the orchestrator's PostToolUse entry)", frm="orchestrator", response=resp,
+            at = logged_at(who, prompt) if prompt else ""
+            if at:
+                prompt = "(answer to the prompt logged in this file at %s)" % at
+            add(who, prompt or "(prompt not found in the agent's transcript)", frm="orchestrator", response=resp,
                 model=agent_model(who, data))
         return
     if tool in ("Task", "Agent"):
         who = slug(ti.get("subagent_type") or ti.get("agent") or "general-purpose")
         prompt = text_of(ti.get("prompt")) or text_of(ti.get("description"))
-        resp = text_of(data.get("tool_response"))
-        exchange(who, sender, prompt, resp or "(response not captured)",
-                 model=_model_str(ti.get("model")) or agent_model(who, data), from_model=session_model(None, data))
+        tr = data.get("tool_response")
+        info = tr if isinstance(tr, dict) else {}
+        resp = STILL_RUNNING if info.get("status") == "async_launched" else text_of(tr)
+        if HANDED_BACK in resp[:300]:        # the tool only says where the report went; the report is in the transcript
+            m = re.search(r'message from "([\w-]+)"', resp)
+            resp = last_exchange(agent_file(data, info.get("agentId") or (m and m.group(1)), ".jsonl"))[1] or resp
+        model = _model_str(info.get("resolvedModel")) or _model_str(ti.get("model")) or agent_model(who, data)
+        if resp != STILL_RUNNING and logged_at(who, prompt) and seen_recently(who, resp):    # SubagentStop logged it already
+            add(slug(sender), prompt, to=who, model=session_model(None, data),
+                summary="Sent to %s; full response in %s." % (who, os.path.basename(hist_path(who, dt.datetime.now().astimezone())[0])))
+            return
+        exchange(who, sender, prompt, resp or "(response not captured)", model=model, from_model=session_model(None, data))
     elif tool == "SendMessage":
         to = slug(ti.get("to"))
+        try:                                 # a message to a running agent by its id belongs in that agent's file
+            to = slug(json.load(open(agent_file(data, ti.get("to"), ".meta.json"), encoding="utf-8")).get("agentType"), to)
+        except (OSError, ValueError):
+            pass
         exchange(to, sender, text_of(ti.get("message") or ti.get("content") or ti.get("text")), None,
                  model=agent_model(to, data), from_model=session_model(None, data))
 

@@ -20,7 +20,7 @@ Purpose · Usage · Parameters · Example · Inputs/outputs · Side effects · O
 - `summarize [--who user] --summary TEXT [--prompt TEXT|@file] [--date D] [--model ID]`: replaces the last `_pending_` summary, corrects the model line; with `--prompt` it first creates the entry when no hook logged this prompt (Gemini, Antigravity, Claude desktop/cloud, project threads). Use `--prompt @.tmp/prompt.txt` when the prompt names protected paths (`.agents`, `rules`, `CLAUDE.md`): the rules guard blocks a shell command that names them next to `python3`.
 - `exchange --to SLUG --from SENDER --prompt TEXT|@file [--response TEXT|@file] [--model ID] [--from-model ID]`: logs an agent exchange in full in the receiver's file, a pointer in the sender's.
 - `show [--who all|user|slug] [--date D | --since D] [--until D] [--full]` · `path [--who W] [--date D]`
-- `hook` (UserPromptSubmit) and `hook-agent` (PostToolUse Task/Agent/SendMessage, SubagentStop): JSON on stdin, never block.
+- `hook` (UserPromptSubmit) and `hook-agent` (PostToolUse Task/Agent/SendMessage, SubagentStop): JSON on stdin, never block. Prompts and reports of subagents come from their transcripts; a message to a running agent goes to the file of its type; Claude Code's internal helpers (no agent type) are not logged.
 **Example:** `python3 scripts/prompt-log.py show --since 2026-11-23 --who all`
 **Side effects:** creates/appends `history/`; redacts common key patterns. **Owner:** Lukas. **Added:** 2026-10-21 (agent logging 2026-11-23; `summarize --prompt`, owner from `project.json`, IBAN/card redaction from investassist 2026-12-06).
 
@@ -125,6 +125,9 @@ Purpose · Usage · Parameters · Example · Inputs/outputs · Side effects · O
 **Purpose:** AGENTS.md invariant 7 / `rules/working-habits.md`: Claude Code PreToolUse hook (Write, Edit, MultiEdit, NotebookEdit) that blocks writes outside the project root (home, `/tmp`, other projects; symlinks resolved), under generated `.agents/`, and to top-level `.claude/*.md` skill context files. Remapped skill paths: `context/skill-paths.md`. Bash writes are limited by the sandbox; tools without hooks follow the written rule.
 **Usage:** wired in `.claude/settings.json`; test with `python3 scripts/path-guard.py check PATH…` (exit 0 = allowed, 2 = blocked). **Example:** `python3 scripts/path-guard.py check ~/marketing-plans/x.md`
 **Side effects:** none. **Owner:** tech-lead. **Added:** 2026-12-12.
+
+### `test-prompt-log.py`
+**Purpose:** tests for the agent logging in `prompt-log.py` (invented transcripts in a temporary folder). **Usage:** `python3 scripts/test-prompt-log.py`; exit 0 = passed. Run after every change to the logger. **Side effects:** none. **Owner:** devops-coordinator. **Added:** 2026-12-27.
 
 ### `test-qa-guard.py`
 **Purpose:** tests for `qa-guard.py` (command strings are only parsed, nothing is deleted). **Usage:** `python3 scripts/test-qa-guard.py`; exit 0 = passed. Run after every change to the guard. **Side effects:** none. **Owner:** qa-tester. **Added:** 2026-11-24.

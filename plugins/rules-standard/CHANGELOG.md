@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3
+2026-12-27. The plugin's own code is unchanged. This release carries a fix to `scripts/prompt-log.py`, the prompt logger that ships with the framework next to the plugin. Update a project: take the new `scripts/prompt-log.py` and `scripts/test-prompt-log.py`; if the project changed its logger, carry over only the agent logging part.
+- Claude Code's internal helpers (context summary, recap, suggested prompt) are no longer logged as agents without a prompt.
+- An agent's prompt and full report come from its own transcript, and follow-up messages to a running agent go into the file of its type.
+
 ## 1.1.2
 2026-12-26. Update a project: copy the plugin folder over the old one, then run `rules.py install upgrade`. From 1.1.0 or older, also run the commands listed under 1.1.1.
 - The prompt reminder names every topic file that matches the prompt and was not read yet this session, not only the first two.
