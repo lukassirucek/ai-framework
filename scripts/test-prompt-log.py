@@ -22,6 +22,10 @@ def relayed(text):
     return user("The coordinator sent a message while you were working:\n" + text + "\n\nAddress this before completing your current task.", isMeta=True, origin={"kind": "coordinator"})
 
 
+def said(text, **kw):
+    return dict({"type": "assistant", "message": {"stop_reason": "end_turn", "content": [{"type": "text", "text": text}]}}, **kw)
+
+
 def handback(text):
     return {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "SubagentHandback", "input": {"message": text}}]}}
 
@@ -84,6 +88,7 @@ class TestAgentLog(unittest.TestCase):
         self.assertNotIn("async_launched", text)
         self.assertIn("**Model:** model-x", text)
         self.assertEqual(self.read("a1b2"), "")
+        self.assertNotIn("_pending_", text)
         self.assertIn("Now test 1.1", self.read("claude"))
 
     def test_foreground_report_is_logged_once_and_in_full(self):
@@ -127,6 +132,49 @@ class TestAgentLog(unittest.TestCase):
             self.stop()                                                    # the same answer reported twice
             self.assertEqual(self.read("qa-tester").count("\nPASS\n"), n)
 
+    def test_quick_follow_up_does_not_hide_the_first_answer(self):
+        """The follow-up reaches the agent in the same run, so the agent stops once for two answers."""
+        self.tool("Agent", {"subagent_type": "qa-tester", "prompt": "Test 1.0"}, LAUNCHED)
+        self.tool("SendMessage", {"to": "a1b2", "message": "Test 1.1"})
+        self.transcript(user("Test 1.0"), handback("PASS"), relayed("Test 1.1"), said("PASS"), handback("PASS"))
+        self.stop("PASS")
+        self.stop("PASS")
+        text = self.read("qa-tester")
+        self.assertEqual(text.count("\nPASS\n"), 2)
+        self.assertRegex(text, r'\(answer to the prompt logged in this file at [\d-]+ [\d:]+, "Test 1\.0"\)')
+        self.assertRegex(text, r'\(answer to the prompt logged in this file at [\d-]+ [\d:]+, "Test 1\.1"\)')
+
+    def test_late_hook_keeps_the_answer_with_its_prompt(self):
+        """The hook for the first answer runs when the follow-up is already in the transcript; no SubagentHandback here."""
+        self.tool("Agent", {"subagent_type": "qa-tester", "prompt": "Test 1.0"}, LAUNCHED)
+        self.tool("SendMessage", {"to": "a1b2", "message": "Test 1.1"})
+        rows = [user("Test 1.0"), said("PASS"), relayed("Test 1.1")]
+        self.transcript(*rows)
+        self.stop("PASS")
+        text = self.read("qa-tester")
+        self.assertEqual(text.count("\nPASS\n"), 1)
+        self.assertIn(', "Test 1.0")', text)
+        self.stop("PASS")                                                  # second answer, not in the transcript yet
+        self.transcript(*rows, said("PASS"))
+        self.stop("PASS")
+        text = self.read("qa-tester")
+        self.assertEqual(text.count("\nPASS\n"), 2)
+        self.assertIn(', "Test 1.1")', text)
+
+    def test_answers_of_an_earlier_week_are_not_logged_again(self):
+        self.transcript(user("Test 1.0"), said("Old answer", timestamp="2020-01-06T10:00:00.000Z"), relayed("Test 1.1"), said("New answer"))
+        self.stop("New answer")
+        text = self.read("qa-tester")
+        self.assertNotIn("Old answer", text)
+        self.assertEqual(text.count("\nNew answer\n"), 1)
+
+    def test_entries_of_the_older_logger_count_as_logged(self):
+        self.tool("Agent", {"subagent_type": "qa-tester", "prompt": "Test 1.0"}, LAUNCHED)
+        p.add("qa-tester", "(answer to the prompt logged in this file at 2026-12-27 12:54)", response="PASS", agent="a1b2")
+        self.transcript(user("Test 1.0"), handback("PASS"))
+        self.stop("PASS")
+        self.assertEqual(self.read("qa-tester").count("\nPASS\n"), 1)
+
     def test_same_prompt_and_answer_of_two_runs_are_two_entries(self):
         for agent in ("a1b2", "c3d4"):
             with open(os.path.join(self.session, "subagents", "agent-%s.jsonl" % agent), "w") as f:
@@ -135,6 +183,11 @@ class TestAgentLog(unittest.TestCase):
             self.tool("Agent", {"subagent_type": "qa-tester", "prompt": "Test 1.0"},
                       {"status": "completed", "agentId": agent, "content": [{"type": "text", "text": "PASS"}]})
         self.assertEqual(self.read("qa-tester").count("\nPASS\n"), 2)
+
+    def test_follow_up_names_the_model_of_the_agent(self):
+        self.transcript(user("Test 1.0"), {"type": "assistant", "message": {"model": "model-agent", "content": []}})
+        self.tool("SendMessage", {"to": "a1b2", "message": "Now test 1.1"})
+        self.assertIn("**Model:** model-agent", self.read("qa-tester"))
 
     def test_tool_text_after_the_answer_is_no_second_entry(self):
         self.transcript(user("Test 1.0"))

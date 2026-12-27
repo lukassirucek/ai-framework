@@ -270,16 +270,18 @@ def already_logged(who, agent, prompt, response, trailer=False):
     An equal answer to another prompt, or to the same prompt sent again, is a new one. trailer: the tool adds text after the answer."""
     prompt, response = flat(prompt), flat(response)
     for _, p, r in reversed(entries(who, agent)):
-        if p == prompt and r in ("", STILL_RUNNING):          # the prompt itself: no answer was logged since
+        if p == prompt and r in ("", STILL_RUNNING, FOLLOW_UP):          # the prompt itself: no answer was logged since
             return False
-        if (p == prompt or p.startswith(ANSWER_TO)) and r and (r.startswith(response) or trailer and response.startswith(r)):
+        if (p == prompt or points_to(p, prompt)) and r and (r.startswith(response) or trailer and response.startswith(r)):
             return True
     return False
 
 RELAYED = re.compile(r"\AThe coordinator sent a message while you were working:\n(.*?)(?:\n+Address this before completing your current task\.)?\s*\Z", re.S)
 ANSWER_TO = "(answer to the prompt logged in this file at "
+POINTER = re.compile(re.escape(ANSWER_TO) + r'[\d-]* ?[\d:]*(?:, "(.*)")?\)', re.S)
 HANDED_BACK = "report was delivered to you as a message from"
 STILL_RUNNING = "(started in the background; the answer is logged in its own entry when the agent stops)"
+FOLLOW_UP = "(sent to the agent; the answer is logged in its own entry when the agent stops)"
 
 def agent_file(data, agent_id, ext):
     """Claude Code keeps a subagent's transcript and its description next to the session's transcript."""
@@ -290,20 +292,38 @@ def agent_file(data, agent_id, ext):
         return ""
     return os.path.join(base, "subagents", "agent-%s%s" % (agent_id, ext))
 
-def last_exchange(path):
-    """(last prompt the agent received, its report through SubagentHandback after that prompt) from its transcript. Best effort."""
-    prompt = report = ""
+def pointer(at, prompt):
+    """Stands in for the prompt in an answer's own entry: when the prompt was logged and how it starts."""
+    return '%s%s, "%s")' % (ANSWER_TO, at, start_of(prompt))
+
+def start_of(prompt):
+    prompt = flat(prompt)
+    return prompt[:80] + ("…" if len(prompt) > 80 else "")
+
+def points_to(text, prompt):
+    m = POINTER.fullmatch(text)
+    return bool(m) and m.group(1) in (None, flat(start_of(prompt)))      # None: written before 1.1.5, without the prompt's start
+
+def conversation(path):
+    """[(prompt the agent received, [its answers])] from its transcript: reports through SubagentHandback, else the text it ended with.
+    Answers of an earlier week are left out, because their entries are in another file. Best effort."""
+    out = []
     try:
         for line in open(path, encoding="utf-8", errors="replace"):
             try:
                 o = json.loads(line)
             except ValueError:
                 continue
-            content = (o.get("message") or {}).get("content") if isinstance(o, dict) else None
-            if o.get("type") == "assistant" and isinstance(content, list):
+            if not isinstance(o, dict):
+                continue
+            message = o.get("message") or {}
+            content = message.get("content")
+            if o.get("type") == "assistant" and isinstance(content, list) and out:
                 for c in content:
                     if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("name") == "SubagentHandback":
-                        report = text_of((c.get("input") or {}).get("message")) or report
+                        out[-1][1].append((text_of((c.get("input") or {}).get("message")), o.get("timestamp")))
+                    elif isinstance(c, dict) and c.get("type") == "text" and message.get("stop_reason") == "end_turn":
+                        out[-1][2][:] = [(c.get("text") or "", o.get("timestamp"))]
             if o.get("type") != "user" or o.get("isCompactSummary"):
                 continue
             if o.get("isMeta") and (o.get("origin") or {}).get("kind") != "coordinator":      # reminders, notifications
@@ -312,10 +332,36 @@ def last_exchange(path):
                 c.get("text", "") for c in content or [] if isinstance(c, dict) and c.get("type") == "text")
             if text.strip() and not text.startswith("[Request interrupted by user"):
                 m = RELAYED.match(text)      # Claude Code wraps a relayed message in two lines of its own
-                prompt, report = m.group(1) if m else text, ""
+                out.append((m.group(1) if m else text, [], []))
     except OSError:
         pass
-    return prompt, report
+    return [(prompt, [a for a, when in reports or ended if a and is_this_week(when)]) for prompt, reports, ended in out]
+
+def is_this_week(when):
+    try:
+        d = dt.datetime.fromisoformat(when.replace("Z", "+00:00")).astimezone()
+    except (AttributeError, ValueError):
+        return True
+    return week_code(d) == week_code(dt.datetime.now().astimezone())
+
+def log_answers(who, agent, turns, last, model):
+    """Give every answer of this agent run that has none its own entry. A follow-up can reach the agent before it stops or before this
+    hook runs, so the newest prompt is not always the one that was answered. last: the text the hook itself reports."""
+    logged = [(p, r) for _, p, r in entries(who, agent) if r not in ("", STILL_RUNNING, FOLLOW_UP)]
+
+    def log(prompt, answer):
+        for k, (p, r) in enumerate(logged):
+            if r == flat(answer) and (p == flat(prompt) or points_to(p, prompt)):
+                del logged[k]                # one entry stands for one answer, so an equal later answer is a new one
+                return False
+        at = logged_at(who, agent, prompt)
+        add(who, pointer(at, prompt) if at else prompt, frm="orchestrator", response=answer, model=model, agent=agent)
+        return True
+
+    new = [flat(a) for prompt, answers in turns for a in answers if log(prompt, a)]
+    prompt, answers = turns[-1]
+    if last and not answers and flat(last) not in new:       # else it belongs to an earlier prompt, logged just now
+        log(prompt, last)
 
 def hook_agent(data):
     ev = data.get("hook_event_name", "")
@@ -327,12 +373,8 @@ def hook_agent(data):
             return
         who = slug(data.get("agent_type"))
         agent = data.get("agent_id")
-        prompt, report = last_exchange(agent_file(data, agent, ".jsonl"))
-        prompt = prompt or "(prompt not found in the agent's transcript)"
-        resp = report or text_of(data.get("last_assistant_message"))
-        if resp and not already_logged(who, agent, prompt, resp):
-            at = logged_at(who, agent, prompt)
-            add(who, ANSWER_TO + at + ")" if at else prompt, frm="orchestrator", response=resp, model=agent_model(who, data), agent=agent)
+        turns = conversation(agent_file(data, agent, ".jsonl")) or [("(prompt not found in the agent's transcript)", [])]
+        log_answers(who, agent, turns, text_of(data.get("last_assistant_message")), agent_model(who, data))
         return
     if tool in ("Task", "Agent"):
         who = slug(ti.get("subagent_type") or ti.get("agent") or "general-purpose")
@@ -343,7 +385,7 @@ def hook_agent(data):
         m = re.search(r'message from "([\w-]+)"', resp[:300]) or re.search(r"(?m)^agentId: ([\w-]+)", resp)
         agent = info.get("agentId") or (m and m.group(1))
         if HANDED_BACK in resp[:300]:        # the tool only says where the report went; the report is in the transcript
-            resp = last_exchange(agent_file(data, agent, ".jsonl"))[1] or resp
+            resp = next((a[-1] for q, a in conversation(agent_file(data, agent, ".jsonl")) if a and flat(q) == flat(prompt)), resp)
         model = _model_str(info.get("resolvedModel")) or _model_str(ti.get("model")) or agent_model(who, data)
         if resp != STILL_RUNNING and already_logged(who, agent, prompt, resp, trailer=True):    # SubagentStop logged it already
             add(slug(sender), prompt, to=who, model=session_model(None, data),
@@ -357,8 +399,8 @@ def hook_agent(data):
             agent = ti.get("to")
         except (OSError, ValueError):
             pass
-        exchange(to, sender, text_of(ti.get("message") or ti.get("content") or ti.get("text")), None,
-                 model=agent_model(to, data), from_model=session_model(None, data), agent=agent)
+        exchange(to, sender, text_of(ti.get("message") or ti.get("content") or ti.get("text")), FOLLOW_UP if agent else None,
+                 model=agent and model_from_transcript(agent_file(data, agent, ".jsonl")) or agent_model(to, data), from_model=session_model(None, data), agent=agent)
 
 def show(who, date, since, until, full=False):
     lo = date or since

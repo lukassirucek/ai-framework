@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.5
+2026-12-27. The plugin's own code is unchanged. This release carries fixes to `scripts/prompt-log.py`, the prompt logger that ships with the framework next to the plugin. Update a project: copy the plugin folder over the old one and take the new `scripts/prompt-log.py` and `scripts/test-prompt-log.py`; a project that changed its logger keeps its own additions.
+- When an agent stops, every answer in its transcript that has no entry yet is logged, not only the last one. A follow-up that arrives just as the agent finishes no longer hides the answer before it.
+- An answer's entry shows how its prompt starts, next to the time the prompt was logged.
+- The entry of a follow-up message is no longer left with a pending summary, and it names the agent's own model.
+
 ## 1.1.4
 2026-12-27. Update a project: copy the plugin folder over the old one and run `rules.py install upgrade`. The installed guards need no update. Also take the new `scripts/prompt-log.py` and `scripts/test-prompt-log.py`; a project that changed its logger keeps its own additions.
 - `protected-rules` reads simple `for`, `while`, `until` and `if` blocks, `$(seq N)`, `diff <(command) <(command)`, short variables set earlier in the line (`D=/some/path; cat $D/x`), `{a,b}` lists and `sed -n '/text/,$p'`, so commands that only read the rules files pass in them. Every command inside is still judged, and writes stay blocked. Inline scripts (`python3 -c`, `python3 - <<EOF`) that name a protected file stay blocked too, because the guard cannot check them.
