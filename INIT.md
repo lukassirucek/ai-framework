@@ -57,16 +57,16 @@ Compare the shared scripts across the sister projects (`wc -l`, `md5`, `diff`) a
 | Script | Take from | Why |
 | :-- | :-- | :-- |
 | `prompt-log.py` | investassist, then owner from `project.json` | `summarize --prompt` logs on surfaces without hooks; agent logging; IBAN/card redaction |
-| `knowledge-add.py`, `knowledge-find.py` | versever | file locking, atomic writes, damaged-index guard |
+| `knowledge-add.py`, `knowledge-find.py` | an earlier project | file locking, atomic writes, damaged-index guard |
 | `check-rules.sh` | this folder (generalised) | optional team/gate checks, leftovers via `project.json` |
 | `status-email.py` | this folder | subject prefix and timezone from `project.json` |
 | `init-project.py` | this folder | this procedure |
 | `memory-handover.py`, `memory-audit.py`, `webfetch-save.py`, `sync-agent-rules.sh` | any (identical) | |
 | `check-site-consent.mjs` | cv (URL now required) | only for projects with websites |
 | `release-gate.py` | this folder (components from `scripts/data/release-components.json`) | gate per site; deploy commands, production branch and uploads are data, not code |
-| `test-release-gate.py`, `qa-guard.py`, `test-qa-guard.py` | this folder / versever | run both tests after any change |
-| `build-agent-adapters.py`, `agent.sh`, `team-up.sh`, `team-mode.sh`, `dispatch.sh` | versever | agent team in cmux; data in `scripts/data/` (models, rosters, squads) |
-Copy generic knowledge entries the new project can use, such as web standards, hosting, SEO and consent from versever. Add their `KNOWLEDGE.md` lines and leave out product-specific ones.
+| `test-release-gate.py`, `qa-guard.py`, `test-qa-guard.py` | this folder / an earlier project | run both tests after any change |
+| `build-agent-adapters.py`, `agent.sh`, `team-up.sh`, `team-mode.sh`, `dispatch.sh` | an earlier project | agent team in cmux; data in `scripts/data/` (models, rosters, squads) |
+Copy generic knowledge entries the new project can use, such as web standards, hosting, SEO and consent from an earlier project. Add their `KNOWLEDGE.md` lines and leave out product-specific ones.
 
 ## 5b. Agent team and release gate (when the project has them)
 1. Copy `agents/` (README, TEAM-STARTUP, `team/<slug>/` with SOUL, STYLE, SKILL, MEMORY) and rewrite each role for the new project: drive, what it watches for, owned paths, procedure, hand-offs. Empty every `MEMORY.md` episodic log.

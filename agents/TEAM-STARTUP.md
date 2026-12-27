@@ -1,6 +1,6 @@
 # Team startup runbook (cmux)
 
-Source of truth for "start the team"; `/start-team` and `/team-mode` run it. Copied from versever on 2026-12-06.
+Source of truth for "start the team"; `/start-team` and `/team-mode` run it.
 
 ## Requirements
 - Run inside cmux (`$CMUX_WORKSPACE_ID` set); `cmux`, `claude` and `agy` on PATH. The coordinator tab must be titled `Coordinator` for replies.

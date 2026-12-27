@@ -114,7 +114,7 @@ Purpose · Usage · Parameters · Example · Inputs/outputs · Side effects · O
 **Usage:** `python3 scripts/release-gate.py <status [COMP]|run COMP|record COMP --verdict pass|fail --report releases/qa/F.md --by qa-tester|verify COMP|install [--quiet]|hook|git-hook COMP>`; COMP = a key of `scripts/data/release-components.json` (examples: www, app).
 **Behaviour:** needs a clean working tree in the component's own repo; a new commit voids the PASS. `hook` (Claude PreToolUse) blocks each component's deploy commands (a deploy command outside every repo gates all components it could deploy), pushes to its production branch, and uploads (`lftp`, `sftp`, `scp`, `rsync`, `rclone`, `ncftpput`, `wput`) from or naming its repo; unparsable commands fail closed. `install` adds a pre-push hook to every component repo that exists. The override is for Lukas's own terminal only.
 **Example:** `python3 scripts/release-gate.py verify www`
-**Side effects:** writes `releases/gate/`; `install` writes `code/<site>/.git/hooks/pre-push`; `run` runs the component's checks (build output). **Owner:** qa-tester. **Added:** 2026-11-23 (versever; components from a data file 2026-12-06).
+**Side effects:** writes `releases/gate/`; `install` writes `code/<site>/.git/hooks/pre-push`; `run` runs the component's checks (build output). **Owner:** qa-tester. **Added:** 2026-11-23 (components from a data file 2026-12-06).
 
 ### `qa-guard.py`
 **Purpose:** `rules/qa-gate.md`: blocks `qa-tester` from deleting anything outside `.tmp/qa/`. Runs inside `release-gate.py hook` (Claude Code PreToolUse, Bash), acts only when the hook data names the agent `qa-tester`. Does not see what a script file deletes when run; tools without hooks rely on the written rule.
@@ -138,24 +138,24 @@ Purpose · Usage · Parameters · Example · Inputs/outputs · Side effects · O
 ### `build-agent-adapters.py`
 **Purpose:** generate `.claude/agents/`, `.gemini/agents/`, `.agents/skills/` from `agents/team/<slug>/`; model for the Claude wrapper from `scripts/data/agent-models.txt`.
 **Usage:** `python3 scripts/build-agent-adapters.py` after any change in `agents/` or the model table. In a sandboxed Claude session `.claude/agents` is write-protected: approve the unsandboxed run or run it with `!`.
-**Side effects:** overwrites the generated wrappers. **Owner:** devops-coordinator. **Added:** 2026-11-23 (from versever 2026-12-06).
+**Side effects:** overwrites the generated wrappers. **Owner:** devops-coordinator. **Added:** 2026-11-23.
 
 ### `agent.sh`
 **Purpose:** start a role as the main session of the current terminal (cmux tab).
 **Usage:** `scripts/agent.sh <slug> [claude|gemini|agy] [--model M] [--dry-run]`; tool and model default to the active profile.
-**Example:** `scripts/agent.sh qa-tester --dry-run` · **Side effects:** starts the tool. **Owner:** devops-coordinator. **Added:** 2026-11-23 (from versever 2026-12-06).
+**Example:** `scripts/agent.sh qa-tester --dry-run` · **Side effects:** starts the tool. **Owner:** devops-coordinator. **Added:** 2026-11-23.
 
 ### `team-up.sh`
 **Purpose:** open one cmux tab per role. **Usage:** `scripts/team-up.sh [--squad NAME[,NAME] [--all]] [--squads] [--only a,b] [--roster FILE] [--tool T] [--replace] [--probe] [--dry-run]`.
-**Side effects:** opens tabs; `--replace` closes running sessions; `--probe` makes one model request. Needs the cmux socket. **Owner:** devops-coordinator. **Added:** 2026-11-23 (from versever 2026-12-06).
+**Side effects:** opens tabs; `--replace` closes running sessions; `--probe` makes one model request. Needs the cmux socket. **Owner:** devops-coordinator. **Added:** 2026-11-23.
 
 ### `team-mode.sh`
 **Purpose:** model profile `normal` / `no-argon`. **Usage:** `scripts/team-mode.sh <status|profile|model SLUG|set PROFILE [--apply]|probe [--apply]>`.
-**Side effects:** writes `.git/agent-profile`; `--apply` relaunches the team. **Owner:** devops-coordinator. **Added:** 2026-11-23 (from versever 2026-12-06).
+**Side effects:** writes `.git/agent-profile`; `--apply` relaunches the team. **Owner:** devops-coordinator. **Added:** 2026-11-23.
 
 ### `dispatch.sh`
 **Purpose:** message a role's cmux tab and log it first (`rules/prompt-history.md`). **Usage:** `scripts/dispatch.sh [--from SENDER] [--model ID] [--no-footer] [--dry-run] <tab|slug|coordinator> <message|->`.
-**Side effects:** writes `history/`, sends to the tab. **Owner:** devops-coordinator. **Added:** 2026-11-23 (from versever 2026-12-06).
+**Side effects:** writes `history/`, sends to the tab. **Owner:** devops-coordinator. **Added:** 2026-11-23.
 
 ### `framework-public.py`
 **Purpose:** keep the public framework repo clean. This folder is the private working copy; the public repo gets a cleaned copy, one commit per publish, on the local branch `framework-main` (pushed to remote `framework`, branch `main`). Leaves out history, memory topic files, status-email config and research; puts the starters from `scripts/data/public-starters/` in place of private files; refuses any tree with private words (`project.json` `leftover_patterns`, git-ignored `project.local.json` `private_patterns`, manifest `always_patterns`).
