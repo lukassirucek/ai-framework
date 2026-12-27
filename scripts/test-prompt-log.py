@@ -19,7 +19,7 @@ def user(text, **kw):
 
 
 def relayed(text):
-    return user("The coordinator sent a message while you were working:\n" + text, isMeta=True, origin={"kind": "coordinator"})
+    return user("The coordinator sent a message while you were working:\n" + text + "\n\nAddress this before completing your current task.", isMeta=True, origin={"kind": "coordinator"})
 
 
 def handback(text):
@@ -101,6 +101,47 @@ class TestAgentLog(unittest.TestCase):
                 self.assertIn("PASS for 1.0, in full", text)
                 self.assertNotIn("delivered to you", text)
                 self.assertEqual(self.read("claude").count("Test 1.0"), 1)
+
+    def test_answer_quoted_in_the_prompt_is_still_logged(self):
+        ask, more = 'Reply with exactly: "First answer arrived."', 'Reply with exactly: "Second answer arrived."'
+        self.tool("Agent", {"subagent_type": "qa-tester", "prompt": ask}, LAUNCHED)
+        self.transcript(user(ask), handback("First answer arrived."))
+        self.stop()
+        self.tool("SendMessage", {"to": "a1b2", "message": more})
+        self.transcript(user(ask), handback("First answer arrived."), relayed(more), handback("Second answer arrived."))
+        self.stop()
+        text = self.read("qa-tester")
+        self.assertIn("\nFirst answer arrived.\n", text)
+        self.assertIn("\nSecond answer arrived.\n", text)
+
+    def test_same_short_answer_to_a_new_prompt_is_logged_again(self):
+        self.tool("Agent", {"subagent_type": "qa-tester", "prompt": "Test 1.0"}, LAUNCHED)
+        rows = [user("Test 1.0"), handback("PASS")]
+        self.transcript(*rows)
+        self.stop()
+        for n, msg in enumerate(("Test 1.1", "Again", "Again"), 2):        # the last one repeats prompt and answer
+            self.tool("SendMessage", {"to": "a1b2", "message": msg})
+            rows += [relayed(msg), handback("PASS")]
+            self.transcript(*rows)
+            self.stop()
+            self.stop()                                                    # the same answer reported twice
+            self.assertEqual(self.read("qa-tester").count("\nPASS\n"), n)
+
+    def test_same_prompt_and_answer_of_two_runs_are_two_entries(self):
+        for agent in ("a1b2", "c3d4"):
+            with open(os.path.join(self.session, "subagents", "agent-%s.jsonl" % agent), "w") as f:
+                f.write(json.dumps(user("Test 1.0")) + "\n")
+            self.stop("PASS", agent_id=agent)
+            self.tool("Agent", {"subagent_type": "qa-tester", "prompt": "Test 1.0"},
+                      {"status": "completed", "agentId": agent, "content": [{"type": "text", "text": "PASS"}]})
+        self.assertEqual(self.read("qa-tester").count("\nPASS\n"), 2)
+
+    def test_tool_text_after_the_answer_is_no_second_entry(self):
+        self.transcript(user("Test 1.0"))
+        self.stop("PASS")
+        self.tool("Agent", {"subagent_type": "qa-tester", "prompt": "Test 1.0"},
+                  [{"type": "text", "text": "PASS"}, {"type": "text", "text": "agentId: a1b2 (use SendMessage to continue)"}])
+        self.assertEqual(self.read("qa-tester").count("### "), 1)
 
     def test_missing_transcript_still_logs_the_answer(self):
         self.stop("PASS for 1.0")

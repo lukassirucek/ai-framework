@@ -148,7 +148,7 @@ def fence_for(text):
     longest = max([len(m) for m in re.findall(r"`+", text)] + [2])
     return "`" * max(3, longest + 1)
 
-def add(who, prompt, frm=None, summary=None, when=None, response=None, to=None, model=None):
+def add(who, prompt, frm=None, summary=None, when=None, response=None, to=None, model=None, agent=None):
     d = parse_time(when)
     path, monday, wk = hist_path(who, d)
     ensure_header(path, who, d, monday, wk)
@@ -165,6 +165,8 @@ def add(who, prompt, frm=None, summary=None, when=None, response=None, to=None, 
         entry += "**From:** %s\n" % frm
     if to:
         entry += "**To:** %s\n" % to
+    if agent:                                # id of the agent run: tells a repeated report from a new, identical answer
+        entry += "**Agent:** %s\n" % slug(agent)
     entry += "**Model:** %s\n" % (_model_str(model) or session_model())
     entry += "**Prompt:**\n%s\n%s\n%s\n" % (f, prompt, f)
     if response is not None:
@@ -213,9 +215,9 @@ def read_arg(v):
         return open(v[1:], encoding="utf-8").read()
     return v
 
-def exchange(to, frm, prompt, response=None, when=None, model=None, from_model=None):
+def exchange(to, frm, prompt, response=None, when=None, model=None, from_model=None, agent=None):
     to, frm = slug(to), slug(frm, "claude")
-    p_to = add(to, prompt, frm=frm, response=response, when=when, model=model)
+    p_to = add(to, prompt, frm=frm, response=response, when=when, model=model, agent=agent)
     p_from = None
     if frm != "user" and frm != to:
         one = " ".join((response or "(no response yet)").split())
@@ -246,21 +248,36 @@ def this_week(who):
     except OSError:
         return ""
 
-def seen_recently(who, response):
-    """True if this response text is already in this week's file for the agent (dedupe PostToolUse vs SubagentStop)."""
-    snippet = flat(response)[:120]
-    return bool(snippet) and snippet in flat(this_week(who))
-
-def logged_at(who, prompt):
-    """Date and time of this week's last entry in the agent's file that holds this prompt, or ''."""
-    parts, found = ENTRY.split(this_week(who)), ""
+def entries(who, agent):
+    """This week's entries of one agent run in the agent's file: [(time, prompt, response)]. An entry without an id may be anyone's."""
+    parts, out = ENTRY.split(this_week(who)), []
     for k in range(1, len(parts), 4):
-        m = re.search(r"\*\*Prompt:\*\*\n(`{3,})\n(.*?)\n\1\n", parts[k + 3], re.S)
-        if m and flat(m.group(2)) == flat(prompt):
-            found = "%s %s" % (parts[k], parts[k + 1])
-    return found
+        head, _, body = parts[k + 3].partition("**Prompt:**\n")
+        m = re.search(r"(?m)^\*\*Agent:\*\* (.*)$", head)
+        if agent and m and m.group(1) != slug(agent):
+            continue
+        p = re.match(r"(`{3,})\n(.*?)\n\1\n", body, re.S)
+        r = re.match(r"\*\*Response:\*\*\n(`{3,})\n(.*?)\n\1\n", body[p.end():], re.S) if p else None
+        out.append(("%s %s" % (parts[k], parts[k + 1]), flat(p.group(2)) if p else "", flat(r.group(2)) if r else ""))
+    return out
 
-RELAYED = re.compile(r"\AThe coordinator sent a message while you were working:\n")
+def logged_at(who, agent, prompt):
+    """Date and time of the last entry of this agent run that holds this prompt, or ''."""
+    return next((t for t, p, _ in reversed(entries(who, agent)) if p == flat(prompt)), "")
+
+def already_logged(who, agent, prompt, response, trailer=False):
+    """True if this answer to this prompt has its entry (PostToolUse and SubagentStop report the same answer).
+    An equal answer to another prompt, or to the same prompt sent again, is a new one. trailer: the tool adds text after the answer."""
+    prompt, response = flat(prompt), flat(response)
+    for _, p, r in reversed(entries(who, agent)):
+        if p == prompt and r in ("", STILL_RUNNING):          # the prompt itself: no answer was logged since
+            return False
+        if (p == prompt or p.startswith(ANSWER_TO)) and r and (r.startswith(response) or trailer and response.startswith(r)):
+            return True
+    return False
+
+RELAYED = re.compile(r"\AThe coordinator sent a message while you were working:\n(.*?)(?:\n+Address this before completing your current task\.)?\s*\Z", re.S)
+ANSWER_TO = "(answer to the prompt logged in this file at "
 HANDED_BACK = "report was delivered to you as a message from"
 STILL_RUNNING = "(started in the background; the answer is logged in its own entry when the agent stops)"
 
@@ -294,7 +311,8 @@ def last_exchange(path):
             text = content if isinstance(content, str) else "\n".join(
                 c.get("text", "") for c in content or [] if isinstance(c, dict) and c.get("type") == "text")
             if text.strip() and not text.startswith("[Request interrupted by user"):
-                prompt, report = RELAYED.sub("", text), ""
+                m = RELAYED.match(text)      # Claude Code wraps a relayed message in two lines of its own
+                prompt, report = m.group(1) if m else text, ""
     except OSError:
         pass
     return prompt, report
@@ -308,14 +326,13 @@ def hook_agent(data):
         if not data.get("agent_type"):       # Claude Code's own helpers (context summary, recap, suggested prompt): nobody delegated these
             return
         who = slug(data.get("agent_type"))
-        prompt, report = last_exchange(agent_file(data, data.get("agent_id"), ".jsonl"))
+        agent = data.get("agent_id")
+        prompt, report = last_exchange(agent_file(data, agent, ".jsonl"))
+        prompt = prompt or "(prompt not found in the agent's transcript)"
         resp = report or text_of(data.get("last_assistant_message"))
-        if resp and not seen_recently(who, resp):
-            at = logged_at(who, prompt) if prompt else ""
-            if at:
-                prompt = "(answer to the prompt logged in this file at %s)" % at
-            add(who, prompt or "(prompt not found in the agent's transcript)", frm="orchestrator", response=resp,
-                model=agent_model(who, data))
+        if resp and not already_logged(who, agent, prompt, resp):
+            at = logged_at(who, agent, prompt)
+            add(who, ANSWER_TO + at + ")" if at else prompt, frm="orchestrator", response=resp, model=agent_model(who, data), agent=agent)
         return
     if tool in ("Task", "Agent"):
         who = slug(ti.get("subagent_type") or ti.get("agent") or "general-purpose")
@@ -323,23 +340,25 @@ def hook_agent(data):
         tr = data.get("tool_response")
         info = tr if isinstance(tr, dict) else {}
         resp = STILL_RUNNING if info.get("status") == "async_launched" else text_of(tr)
+        m = re.search(r'message from "([\w-]+)"', resp[:300]) or re.search(r"(?m)^agentId: ([\w-]+)", resp)
+        agent = info.get("agentId") or (m and m.group(1))
         if HANDED_BACK in resp[:300]:        # the tool only says where the report went; the report is in the transcript
-            m = re.search(r'message from "([\w-]+)"', resp)
-            resp = last_exchange(agent_file(data, info.get("agentId") or (m and m.group(1)), ".jsonl"))[1] or resp
+            resp = last_exchange(agent_file(data, agent, ".jsonl"))[1] or resp
         model = _model_str(info.get("resolvedModel")) or _model_str(ti.get("model")) or agent_model(who, data)
-        if resp != STILL_RUNNING and logged_at(who, prompt) and seen_recently(who, resp):    # SubagentStop logged it already
+        if resp != STILL_RUNNING and already_logged(who, agent, prompt, resp, trailer=True):    # SubagentStop logged it already
             add(slug(sender), prompt, to=who, model=session_model(None, data),
                 summary="Sent to %s; full response in %s." % (who, os.path.basename(hist_path(who, dt.datetime.now().astimezone())[0])))
             return
-        exchange(who, sender, prompt, resp or "(response not captured)", model=model, from_model=session_model(None, data))
+        exchange(who, sender, prompt, resp or "(response not captured)", model=model, from_model=session_model(None, data), agent=agent)
     elif tool == "SendMessage":
-        to = slug(ti.get("to"))
+        to, agent = slug(ti.get("to")), None
         try:                                 # a message to a running agent by its id belongs in that agent's file
             to = slug(json.load(open(agent_file(data, ti.get("to"), ".meta.json"), encoding="utf-8")).get("agentType"), to)
+            agent = ti.get("to")
         except (OSError, ValueError):
             pass
         exchange(to, sender, text_of(ti.get("message") or ti.get("content") or ti.get("text")), None,
-                 model=agent_model(to, data), from_model=session_model(None, data))
+                 model=agent_model(to, data), from_model=session_model(None, data), agent=agent)
 
 def show(who, date, since, until, full=False):
     lo = date or since

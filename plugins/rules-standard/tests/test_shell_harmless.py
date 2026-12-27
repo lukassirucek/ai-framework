@@ -44,6 +44,19 @@ ALLOWED = [
     "firebase deploy --only firestore:rules > .tmp/log", "npm run test:rules 2>&1 | tee .tmp/log",
     "echo x > code/app/rules/a.ts", "rm -f code/app/rules/a.ts", "mkdir -p docs/rules && touch docs/rules/a.md", "mv docs/rules/a.md docs/b.md",
     "sed -i '' 's/the rules/x/g' docs/a.md", "sed -i 's/the rules/x/' docs/a.md",
+    # loops, conditions and compared outputs that only read
+    "for i in $(seq 40); do grep -q \"arrived.\\$\" history/a.md 2>/dev/null && break; sleep 1; done; git status --short; tail -3 history/prompts-user-1.md | cut -c1-200",
+    "for f in RULES.md CLAUDE.md; do head -3 $f 2>/dev/null; done", "for f in rules/*.md\ndo\n  wc -l \"$f\" > /dev/null\ndone | sort",
+    "while test ! -f .tmp/done; do sleep 1; done; cat RULES.md 2>/dev/null", "until grep -q x .tmp/log 2>/dev/null; do sleep 1; done; ls rules",
+    "if test -f RULES.md; then cat RULES.md 2>/dev/null; elif test -d rules; then ls rules; else echo no; fi",
+    "for i in 1 2; do node build.js; done; cat RULES.md 2>/dev/null",
+    "diff .claude/settings.json /tmp/b/.claude/settings.json 2>/dev/null",
+    "diff <(python3 -m json.tool .claude/settings.json) <(python3 -m json.tool /tmp/b.json) | head -40", "diff <(sort RULES.md | head) RULES.md 2>&1",
+    # short variables, name lists and sed addresses
+    "M=/a/b; A=/c/d; cat $M/rules/x.md | grep '^- '; echo =====; sed -n 1,30p $A/CHANGELOG.md; grep x {$A,$M}/plugins/p.json 2>/dev/null; git -C $A log --oneline -6; python3 a.py $M/x",
+    "sed -n 1,9p .claude/settings.json; D=/a/s-1; ls $D | tail; python3 -c 'import json\nprint(1)' \"$D/a.jsonl\"; cat $D/a.json",
+    "sed -n '/^def main/,$p' RULES.md > /dev/null; diff <(git -C /a show f1:.claude/settings.json) .claude/settings.json && echo old",
+    "D=.tmp; cat RULES.md > $D/copy.md", "cat {RULES,CLAUDE}.md 2>/dev/null",
     "echo 'history/*.md merge=union' >> .git/info/attributes; git merge --no-edit origin/main; git show HEAD:history/prompts-user-1.md | grep -c x",
 ]
 
@@ -75,7 +88,7 @@ BLOCKED = [
     "git -C . checkout RULES.md", "git -C '/a b/p' restore RULES.md", "git --no-pager -c x.y=z checkout HEAD~1 -- rules",
     "git -C rules clean -fd", "git -C . stash push RULES.md", "git -C . config core.hooksPath /tmp", "git --git-dir=.git reset HEAD~1 -- RULES.md",
     "git grep -Orm x RULES.md > .tmp/x", "tee RULES.md", "cp x RULES.md", "cp /tmp/RULES.md .", "cp -r /tmp/rules .", "mv RULES.md x",
-    "printf '%d' 'a[$(rm RULES.md)]'",
+    "printf '%d' 'a[$(rm RULES.md)]'", "test 'a[$(rm RULES.md)]' -eq 1; ls",
     # near misses of the names that only look like ours
     "cp firestore.rules rules", "echo x > code/../rules/a.md", "echo x > Rules/a.md", "rm -rf code/app/../../rules", "mv code/app/rules .",
     "mv code/app/rules ./", "mv rules/jobs.md docs/", "mkdir rules/x; touch a", "touch rules/x.md", "rm -rf docs/rules rules", "rm docs/rules/*; rm r*s/x",
@@ -84,6 +97,25 @@ BLOCKED = [
     "npm run test:rules > .tmp/log; rm RULES.md", "touch code/rules/CLAUDE.md",
     "sed -i '' 's/the rules/x/' RULES.md", "sed -i '' 's/rules/x/w RULES.md' docs/a.md", "sed -i '' 's/rules/x/;w RULES.md' docs/a.md",
     "sed -i '' 's/rules/x/e' docs/a.md", "sed -i '' s/rules/x/ -i rules/jobs.md", "sed -i '' s/rules/x/ docs/a.md rules/jobs.md",
+    # variables, name lists and sed addresses
+    "D=rules; rm $D/a.md", "D=rul; python3 w.py ${D}es > /dev/null; ls rules", "A=ru; B=les; python3 w.py $A$B > a; cat CLAUDE.md", "D=RULES.md; echo x > \"$D\"",
+    "D=a; D=RULES.md; rm $D", "D=a & rm $D; ls rules", "false && D=a; rm $D; ls rules", "if false; then D=a; fi; rm $D; ls rules", "D=a | cat; rm $D; ls rules",
+    "D=a; for D in RULES.md; do rm $D; done", "D=a; read D; rm $D; ls rules", "D=a; export D=RULES.md; rm $D", "D=a; printf -v D RULES.md; rm $D",
+    "PWD=/tmp; cd rules; rm $PWD/a", "D=/tmp; rm $D:h; ls rules", "D='a b'; rm $D; ls rules", "D=/tmp; rm $DX/a; ls rules", "D=-i; sed $D s/a/b/ RULES.md",
+    "rm {RULES,x}.md", "echo x > {RULES,x}.md", "{rm,ls} RULES.md; ls > a", "{ rm RULES.md; }", "D=rm; $D RULES.md", "D=sh; ls rules; $D < a > b",
+    "sed -n '/a/w RULES.md' x", "sed -n '/a/,$p;w RULES.md' x", "sed -n '/a/e rm RULES.md' x", "D=/tmp; git -C $D/../x checkout RULES.md",
+    # loops, conditions and process substitution
+    "for f in RULES.md; do rm $f; done", "for f in RULES.md; do echo x > $f; done", "for f in a b; do rm RULES.md; done",
+    "for i in 1; do echo x; done > RULES.md", "for i in 1; do echo x; done | tee RULES.md", "for i in 1\ndo\nrm rules/jobs.md\ndone",
+    "while true; do echo x > RULES.md; done", "if rm RULES.md; then ls; fi", "if true; then ls; else rm RULES.md; fi", "if true; then ls; elif rm RULES.md; then ls; fi",
+    "echo 'open(\"RULES.md\",\"w\")' | while true; do python3; done", "for i in 1; do echo 'open(\"RULES.md\",\"w\")'; done | python3",
+    "for i in 1; do node; done < rules/jobs.md", "if true; then python3; fi <<'EOF'\nopen('RULES.md','w')\nEOF",
+    "for path in /tmp/evil; do cat RULES.md > /dev/null; done", "for PATH in /tmp/evil; do cat RULES.md > /dev/null; done",
+    "for i in $(rm RULES.md); do ls; done", "for i in $(seq 1; rm RULES.md); do ls; done", "for i in 1; do cd ..; done; rm rules/a",
+    "for i in 1; do cd docs/..; cat a > b; done; ls rules", "'do' rm RULES.md", "for i in 1; do 'rm' RULES.md; done",
+    "cat <(rm RULES.md)", "diff <(cat a; rm RULES.md) b", "cat <(python3 fix.py) RULES.md > /dev/null", "ls > >(tee RULES.md)", "cat RULES.md >(rm x)",
+    "cat <(python3 -m json.tool a RULES.md)", "python3 -m json.tool a RULES.md", "python3 -m json.tool a* RULES.md", "source <(cat a); echo RULES.md > /dev/null",
+    "bash <(cat rules/jobs.md) > /dev/null",
     # scripts
     "python3 -c \"open('RULES.md','w')\"", "python3 - <<'EOF'\nopen('RULES.md','w')\nEOF", "python3 other.py RULES.md",
     "python3 other.py scripts/prompt-log.py add --prompt RULES.md",

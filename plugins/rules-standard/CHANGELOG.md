@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.4
+2026-12-27. Update a project: copy the plugin folder over the old one and run `rules.py install upgrade`. The installed guards need no update. Also take the new `scripts/prompt-log.py` and `scripts/test-prompt-log.py`; a project that changed its logger keeps its own additions.
+- `protected-rules` reads simple `for`, `while`, `until` and `if` blocks, `$(seq N)`, `diff <(command) <(command)`, short variables set earlier in the line (`D=/some/path; cat $D/x`), `{a,b}` lists and `sed -n '/text/,$p'`, so commands that only read the rules files pass in them. Every command inside is still judged, and writes stay blocked. Inline scripts (`python3 -c`, `python3 - <<EOF`) that name a protected file stay blocked too, because the guard cannot check them.
+- Prompt logger: an answer is no longer skipped because its text already stands in the history file, for example quoted in the prompt or given before to another prompt ("PASS"). Entries now carry an `Agent` line with the id of the agent run, which tells a report that arrives twice from a new, identical answer.
+- Prompt logger: a follow-up message to a running agent is logged once, not twice.
+
 ## 1.1.3
 2026-12-27. The plugin's own code is unchanged. This release carries a fix to `scripts/prompt-log.py`, the prompt logger that ships with the framework next to the plugin. Update a project: take the new `scripts/prompt-log.py` and `scripts/test-prompt-log.py`; if the project changed its logger, carry over only the agent logging part.
 - Claude Code's internal helpers (context summary, recap, suggested prompt) are no longer logged as agents without a prompt.

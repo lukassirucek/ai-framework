@@ -1,6 +1,7 @@
 """Decide whether a shell command line is provably unable to write a protected file.
 Used by guards through `allow_if: {"harmless": "<regex of protected names>"}`. The answer is True only when every command
-of the line is understood; anything unknown (substitution, subshell, loop, assignment, odd redirect) is not harmless.
+of the line is understood; anything unknown (substitution, subshell, assignment, odd redirect) is not harmless. The commands
+inside a for, while, until or if are judged like any others.
 Text inside quotes and quoted heredocs is data, so a prompt or commit message may say anything."""
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ class _Word:
     def __init__(self):
         self.text = ""
         self.literal = True          # False: holds a variable, glob, brace or ~, so the shell may turn it into something else
+        self.bare = True             # False: some of it was quoted, so it is never a shell keyword
 
 
 class _Cmd:
@@ -23,12 +25,17 @@ class _Cmd:
         self.words: list[_Word] = []
         self.targets: list[_Word] = []           # files opened for writing
         self.fed = False                         # reads a file or heredoc on stdin
+        self.block = ""                          # the keyword that opened or closed a loop or condition here
 
 
 READERS = {"cat", "head", "tail", "grep", "egrep", "fgrep", "ls", "wc", "diff", "cmp", "echo", "pwd", "true", "false", "stat",
            "which", "basename", "dirname", "realpath", "cut", "tr", "nl", "jq", "sleep", "date", "du", "df", "shasum", "md5",
-           "comm", "paste", "cd"}
+           "comm", "paste", "cd", "break", "continue"}
 RUNNERS = {"xargs", "eval", "source", ".", "sh", "bash", "zsh", "exec", "env", "command", "builtin", "read"}
+OPENERS, INNER, CLOSERS = {"while", "until", "if"}, {"do", "then", "else", "elif"}, {"done", "fi"}
+LOOP_VAR = re.compile(r"(?!\w*path$)[a-z]\w*")                 # not PATH and friends (zsh ties path to PATH)
+COUNT = re.compile(r"\$\(seq(?: \d+){1,3}\)")                  # prints numbers only
+PROC = re.compile(r"<\(([^()'\"`$<>\\\n]*)\)(?=[\s;|&]|$)")        # <(command) without quotes, redirects or nesting
 GIT_READ = {"status", "log", "diff", "show", "ls-files", "grep", "blame", "rev-parse", "describe", "shortlog", "ls-tree",
             "merge-base", "check-ignore"}
 GIT_NOTES = ("/.git/info/attributes", "/.git/info/exclude")     # local notes about files; the rest of .git can run things
@@ -41,7 +48,10 @@ SCRIPTS = {"prompt-log.py": {"add", "summarize", "exchange", "show", "path"},   
            "knowledge-add.py": None, "knowledge-find.py": None, "rules.py": RULES_CMDS}
 TASKS = {"npm", "pnpm", "yarn", "firebase"}               # x:rules in their arguments is a task or deploy target, not a file
 SED_SUBST = re.compile(r"s([/|,#])(?:(?!\1)[^\\\n]|\\.)*\1(?:(?!\1)[^\\\n]|\\.)*\1[gIp\d]*")
-SED_PRINT = re.compile(r"(\d+|\$)(,(\d+|\$))?p(;(\d+|\$)(,(\d+|\$))?p)*")
+_ADDR = r"(\d+|\$|/[^/\\\n]+/)"
+SED_PRINT = re.compile(rf"{_ADDR}(,{_ADDR})?p(;{_ADDR}(,{_ADDR})?p)*")
+SHORT = re.compile(r"([A-Za-z][A-Za-z\d]?|DIR|ROOT|SRC|OUT|REPO|FILE)=([\w./:@%+,-]+)")    # D=/some/path; no name the shell sets itself
+USE = re.compile(r"\$([A-Za-z]\w*)(?![\w:\[])")
 PLAIN = re.compile(r"[^\s'\"\\$`;&|<>(){}\[\]*?~#^!]+")
 
 
@@ -56,7 +66,7 @@ def _heredoc_end(s: str, i: int, delim: str) -> int:
     raise _Unclear
 
 
-def _double_quoted(s: str, i: int, w: _Word) -> int:
+def _double_quoted(s: str, i: int, w: _Word, known: dict) -> int:
     """Read from just after the opening quote to just after the closing one."""
     out = []
     while i < len(s):
@@ -78,6 +88,11 @@ def _double_quoted(s: str, i: int, w: _Word) -> int:
                 m = re.compile(r"\s*\)").match(s, end)
                 if not m:
                     raise _Unclear
+                i = m.end()
+                continue
+            m = USE.match(s, i)
+            if m and m.group(1) in known:
+                out.append(known[m.group(1)])
                 i = m.end()
                 continue
             if s[i + 1:i + 2] in ("(", "{", "["):
@@ -106,6 +121,33 @@ def _redirect(s: str, i: int, cmd: _Cmd, pending: list) -> tuple[int, bool]:
     return m.end(), m.group(1) != "<"
 
 
+def _keywords(cmd: _Cmd) -> None:
+    """Take the loop and condition keywords off the front, so that the command behind them is judged."""
+    while cmd.words and cmd.words[0].bare and cmd.words[0].literal:
+        w = cmd.words[0].text
+        if w == "for":
+            if len(cmd.words) < 3 or not LOOP_VAR.fullmatch(cmd.words[1].text) or cmd.words[2].text != "in":
+                raise _Unclear
+            cmd.words = [_true()]                     # the list is only text; $name in the body counts as unknown
+            cmd.block = w
+        elif w in OPENERS or w in INNER:
+            cmd.words = cmd.words[1:]
+            cmd.block = cmd.block or (w if w in OPENERS else "")
+            continue
+        elif w in CLOSERS:
+            if len(cmd.words) > 1:
+                raise _Unclear
+            cmd.words = [_true()]
+            cmd.block = w
+        return
+
+
+def _true() -> _Word:
+    w = _Word()
+    w.text = "true"
+    return w
+
+
 def _parse(s: str) -> list[tuple[str, list[_Cmd]]]:
     """[(source text, commands of one pipeline)]"""
     out: list[tuple[str, list[_Cmd]]] = []
@@ -113,6 +155,18 @@ def _parse(s: str) -> list[tuple[str, list[_Cmd]]]:
     to_file = False
     pending: list[str] = []
     start = i = 0
+    known: dict[str, str] = {}                        # variables with a value that is certain from here on
+    sure = True                                       # the command being read always runs, in this shell
+
+    def note_variable(sep: str):
+        """NAME=value on its own, set once in the whole line: later uses of $NAME stand for the value."""
+        nonlocal sure
+        c = cmds[0] if len(cmds) == 1 else None
+        m = SHORT.fullmatch(c.words[0].text) if c and len(c.words) == 1 and c.words[0].literal else None
+        if (m and sure and sep != "&" and not c.targets and not c.fed and not any(x.block for _, y in out for x in y)
+                and len(re.findall(rf"(?<![\w$]){m.group(1)}(?!\w)", s)) == 1):
+            known[m.group(1)] = m.group(2)
+        sure = sep in (";", "\n")
 
     def end_word():
         nonlocal word, to_file
@@ -120,11 +174,12 @@ def _parse(s: str) -> list[tuple[str, list[_Cmd]]]:
             (cmd.targets if to_file else cmd.words).append(word)
             word, to_file = None, False
 
-    def end_cmd(at: int, pipe: bool):
+    def end_cmd(at: int, pipe: bool, sep: str = "\n"):
         nonlocal cmd, cmds, start
         end_word()
         if to_file or (pipe and not cmd.words):
             raise _Unclear
+        _keywords(cmd)
         if cmd.words or cmd.targets or cmd.fed:
             cmds.append(cmd)
         elif cmds:                                    # nothing after a pipe
@@ -132,6 +187,7 @@ def _parse(s: str) -> list[tuple[str, list[_Cmd]]]:
         cmd = _Cmd()
         if not pipe:
             if cmds:
+                note_variable(sep)
                 out.append((s[start:at], cmds))
             cmds, start = [], at
 
@@ -145,14 +201,24 @@ def _parse(s: str) -> list[tuple[str, list[_Cmd]]]:
             i += 1
             while pending:
                 i = min(_heredoc_end(s, i, pending.pop(0)) + 1, len(s))
-        elif s.startswith("&>", i) or c in "`(){}" and not (c in "{}" and word is not None):
+        elif s.startswith("&>", i) or c in "`(){}" and not (c in "{}" and word is not None) and not re.match(r"\{[^\s{}]+\}", s[i:i + 500]):
             raise _Unclear
         elif c in ";&|":
             two = s[i:i + 2]
             if two in (";;", ";&", ";|", "|&"):
                 raise _Unclear
-            end_cmd(i, c == "|" and two != "||")
+            end_cmd(i, c == "|" and two != "||", two if two in ("&&", "||") else c)
             i += 2 if two in ("&&", "||") else 1
+        elif c == "<" and word is None and not to_file and PROC.match(s, i):
+            m = PROC.match(s, i)
+            inner = _parse(m.group(1))
+            if len(inner) != 1:
+                raise _Unclear
+            inner[0][1][0].block = "<("               # judged like a loop in a pipe: every command must be known
+            out.append((m.group(), inner[0][1]))
+            word = _Word()
+            word.text, word.bare = "/dev/fd/63", False
+            i = m.end()
         elif c in "<>":
             if word is not None and not re.fullmatch(r"\d", word.text):
                 end_word()
@@ -170,17 +236,32 @@ def _parse(s: str) -> list[tuple[str, list[_Cmd]]]:
                 if j < 0:
                     raise _Unclear
                 word.text += s[i + 1:j]
+                word.bare = False
                 i = j + 1
             elif c == '"':
-                i = _double_quoted(s, i + 1, word)
+                i = _double_quoted(s, i + 1, word, known)
+                word.bare = False
             elif c == "\\":
                 if i + 1 >= len(s):
                     raise _Unclear
                 word.text += "" if s[i + 1] == "\n" else s[i + 1]
+                word.bare = word.bare and s[i + 1] == "\n"
                 i += 2
                 if not word.text and s[i - 1] == "\n":
                     word = None                       # a continued line, not an empty argument
             else:
+                m = USE.match(s, i)
+                if m and m.group(1) in known:
+                    word.text += known[m.group(1)]
+                    word.bare = False
+                    i = m.end()
+                    continue
+                m = COUNT.match(s, i)
+                if m:
+                    word.literal = False
+                    word.text += m.group()
+                    i = m.end()
+                    continue
                 if c == "$" and s[i + 1:i + 2] in ("(", "{", "[", "'", '"'):
                     raise _Unclear
                 m = PLAIN.match(s, i)
@@ -249,7 +330,7 @@ def _command_ok(cmd: _Cmd, safe_target, is_dir, named) -> bool:
     n = name.text
     if n in READERS:
         return True
-    if n == "printf":
+    if n in ("printf", "test"):                       # both can evaluate a number such as a[$(command)]
         return not any("$(" in t or "`" in t for t in text)
     if n == "rg":
         return plain and not any(t.startswith(("--pre", "--hostname-bin")) for t in text)
@@ -285,7 +366,9 @@ def _command_ok(cmd: _Cmd, safe_target, is_dir, named) -> bool:
     if n == "git":
         return _git_ok(args)
     if n in ("python3", "python"):
-        return text == ["-m", "json.tool"] or _script_ok(args)
+        if text[:2] == ["-m", "json.tool"]:           # a second file name would be written
+            return plain and len(text) < 4 and not any(t.startswith("-") for t in text[2:])
+        return _script_ok(args)
     return False
 
 
@@ -299,11 +382,16 @@ def harmless(command: str, protected: str, cwd: Path, root: Path | None = None) 
         return False
     if not lines:
         return False
+    every = [c for _, cmds in lines for c in cmds]
+    loop = any(c.block in ("for", "while", "until") for c in every)
+    # a block that is fed or piped passes its input on to the commands inside, so none of them may be unknown
+    strict = any(c.block and (c.fed or len(cmds) > 1 or c.block == "<(") for _, cmds in lines for c in cmds)
     bases = [Path(cwd)]
     for _, cmds in lines:
         for c in cmds:
             if c.words and c.words[0].text == "cd":
-                if len(c.words) != 2 or not c.words[1].literal or c.words[1].text.startswith("-") or len(bases) > 32:
+                if len(c.words) != 2 or not c.words[1].literal or c.words[1].text.startswith("-") or len(bases) > 32 or (
+                        loop and ".." in c.words[1].text):          # repeated, it could climb anywhere
                     return False
                 bases += [b / c.words[1].text for b in bases]
     in_protected = any(names.search(str(b.resolve())) for b in bases)
@@ -341,7 +429,7 @@ def harmless(command: str, protected: str, cwd: Path, root: Path | None = None) 
         if all(_command_ok(c, safe_target, is_dir, named) for c in cmds):
             continue
         words = [w for c in cmds for w in c.words]
-        if (in_protected or names.search(source) or any(names.search(w.text) or "$" in w.text for w in words)
+        if (strict or in_protected or names.search(source) or any(names.search(w.text) or "$" in w.text for w in words)
                 or any(c.fed or not c.words or c.words[0].text in RUNNERS or not c.words[0].literal for c in cmds)):
             return False
     return True
