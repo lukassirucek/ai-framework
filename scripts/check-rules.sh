@@ -25,7 +25,7 @@ grep -q '@memory/HANDOVER.md' CLAUDE.md || bad "CLAUDE.md does not import memory
 grep -q '@memory/HANDOVER.md' GEMINI.md || bad "GEMINI.md does not import memory/HANDOVER.md"
 grep -q 'RULES.md' .gemini/settings.json || bad ".gemini/settings.json does not load RULES.md"
 grep -q 'prompt-log.py.* hook"' .claude/settings.json || bad ".claude/settings.json missing prompt-log hook"
-grep -q 'hook-agent' .claude/settings.json || bad ".claude/settings.json missing the agent logging hook (`rules/prompt-history.md`)"
+grep -q 'hook-agent' .claude/settings.json || bad ".claude/settings.json missing the agent logging hook (\`rules/prompt-history.md\`)"
 [[ -f rules/knowledge-cache.md ]] || bad "rules/knowledge-cache.md missing (rules.py install pack knowledge-cache)"
 grep -q 'webfetch-save.py' .claude/settings.json || bad ".claude/settings.json missing WebFetch save hook"
 grep -q 'autoMemoryDirectory' .claude/settings.json || bad ".claude/settings.json missing autoMemoryDirectory"
@@ -43,31 +43,31 @@ for d in memory/claude memory/gemini memory/shared; do
 done
 python3 scripts/memory-audit.py >/dev/null 2>&1 || echo "WARN: memory-audit reports findings (run: python3 scripts/memory-audit.py)"
 # site repos and project layout
-grep -q '^/code/\*' .gitignore || bad ".gitignore does not ignore code/* (`rules/repos-and-releases.md`)"
+grep -q '^/code/\*' .gitignore || bad ".gitignore does not ignore code/* (\`rules/repos-and-releases.md\`)"
 grep -q '^_to_delete/' .gitignore || bad ".gitignore does not ignore _to_delete/"
-[[ -z $(git ls-files code 2>/dev/null | grep -v '^code/README.md$') ]] || bad "code files are tracked in the root repo (`rules/repos-and-releases.md`)"
+[[ -z $(git ls-files code 2>/dev/null | grep -v '^code/README.md$') ]] || bad "code files are tracked in the root repo (\`rules/repos-and-releases.md\`)"
 for f in docs/decisions.md status/BOARD.md status/BLOCKERS.md code/README.md context/SOURCES.md context/research/README.md INIT.md; do [[ -f $f ]] || bad "missing $f"; done
 # optional: agent team and release gate (projects with an agent team)
 if [[ -d agents/team ]]; then
   for d in agents/team/*/ agents/business/*/; do [[ -d $d ]] || continue; s=$(basename "$d")
     for f in SOUL STYLE SKILL MEMORY; do [[ -f $d$f.md ]] || bad "agent $s: $f.md missing"; done
     grep -q "^$s[[:space:]]" scripts/data/agent-models.txt || bad "agent $s missing in scripts/data/agent-models.txt"
-    for w in .claude/agents/$s.md .gemini/agents/$s.md .agents/skills/$s/SKILL.md; do [[ -f $w ]] || { bad "wrapper $w missing (run scripts/build-agent-adapters.py)"; continue; }
-      [[ $d/SOUL.md -nt $w ]] && echo "WARN: $w older than SOUL.md (run scripts/build-agent-adapters.py)"; done
+    for w in .claude/agents/$s.md .gemini/agents/$s.md .agents/skills/$s/SKILL.md; do [[ -f $w ]] || { bad "wrapper $w missing (run scripts/build-agent-adapters.py)"; continue; }; done
   done
+  # by content, not file dates: a fresh clone gives every file a new date
+  while read -r l; do echo "WARN: $l (run scripts/build-agent-adapters.py)"; done < <(python3 scripts/build-agent-adapters.py --check | grep '^outdated')
   for f in scripts/data/team-roster*.txt; do while read -r _ s; do [[ -d agents/team/$s ]] || bad "$f: unknown agent $s"; done < <(grep -v '^#' "$f"); done
   for s in $(grep -v '^#' scripts/data/squads.txt | sed 's/^[^:]*://; s/|/ /'); do [[ -d agents/team/$s ]] || bad "squads.txt: unknown agent $s"; done
   grep -q 'TEAM-STARTUP.md' CLAUDE.md || bad "CLAUDE.md does not point to agents/TEAM-STARTUP.md"
 fi
 if [[ -f scripts/release-gate.py ]]; then
-  python3 -c "import json,sys; d=json.load(open('.claude/settings.json')); h=d['hooks'].get('PreToolUse',[]); sys.exit(0 if any('release-gate.py' in x.get('command','') for e in h for x in e.get('hooks',[])) else 1)" || bad ".claude/settings.json missing the PreToolUse release gate hook (`rules/qa-gate.md`)"
+  python3 -c "import json,sys; d=json.load(open('.claude/settings.json')); h=d['hooks'].get('PreToolUse',[]); sys.exit(0 if any('release-gate.py' in x.get('command','') for e in h for x in e.get('hooks',[])) else 1)" || bad ".claude/settings.json missing the PreToolUse release gate hook (\`rules/qa-gate.md\`)"
   for f in releases/README.md releases/RELEASE-LOG.md scripts/data/release-components.json scripts/data/release-checks.json; do [[ -f $f ]] || bad "missing $f"; done
   python3 scripts/test-release-gate.py >/dev/null 2>&1 || bad "scripts/test-release-gate.py fails"
   python3 scripts/test-qa-guard.py >/dev/null 2>&1 || bad "scripts/test-qa-guard.py fails"
 fi
 # leftovers of the project this folder was copied from (patterns in project.json)
-python3 scripts/init-project.py leftovers >"$RTMP.l" 2>&1 || { bad "leftovers of the previous project:"; grep -v '^leftovers:' "$RTMP.l" | head -20; }
-rm -f "$RTMP.l"
+left=$(python3 scripts/init-project.py leftovers 2>&1) || { bad "leftovers of the previous project:"; grep -v '^leftovers:' <<<"$left" | head -20; }
 # history
 for h in history/prompts-*.md; do [[ -f $h ]] || continue; n=$(grep -c '^### 20' "$h"); m=$(grep -c '^\*\*Model:\*\* ' "$h"); [[ $n -eq $m ]] || bad "$h: $((n-m)) entries without a **Model:** line"; done
 [[ $fail -eq 0 ]] && echo "check-rules: OK"

@@ -237,6 +237,19 @@ class TestPrecommit(InstallBase):
         self.assertIn("rules.py", p.read_text(encoding="utf-8"))
         self.assertEqual(git(self.root, "config", "--local", "core.hooksPath").stdout.strip(), ".githooks")
 
+    def test_hookspath_set_in_fresh_clone_without_file_changes(self):
+        self.init()
+        git(self.root, "config", "--local", "--unset", "core.hooksPath")
+        before = snapshot(self.root / "rules")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(self.init(dry_run=True), [])
+        self.assertIn("would be set", out.getvalue())
+        self.assertEqual(git(self.root, "config", "--local", "core.hooksPath").stdout.strip(), "")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.init(), [])
+        self.assertEqual(git(self.root, "config", "--local", "core.hooksPath").stdout.strip(), ".githooks")
+        self.assertEqual(snapshot(self.root / "rules"), before)
+
     def test_precommit_not_set_when_hookspath_exists(self):
         git(self.root, "config", "--local", "core.hooksPath", "custom-hooks")
         self.init()

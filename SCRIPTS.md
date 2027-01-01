@@ -22,7 +22,7 @@ Purpose · Usage · Parameters · Example · Inputs/outputs · Side effects · O
 - `show [--who all|user|slug] [--date D | --since D] [--until D] [--full]` · `path [--who W] [--date D]`
 - `hook` (UserPromptSubmit) and `hook-agent` (PostToolUse Task/Agent/SendMessage, SubagentStop): JSON on stdin, never block. Prompts and reports of subagents come from their transcripts; a message to a running agent goes to the file of its type; Claude Code's internal helpers (no agent type) are not logged.
 **Example:** `python3 scripts/prompt-log.py show --since 2026-11-23 --who all`
-**Side effects:** creates/appends `history/`; redacts common key patterns. **Owner:** Lukas. **Added:** 2026-10-21 (agent logging 2026-11-23; `summarize --prompt`, owner from `project.json`, IBAN/card redaction from investassist 2026-12-06).
+**Side effects:** creates/appends `history/`; redacts common key patterns. **Owner:** Lukas. **Added:** 2026-10-21 (agent logging 2026-11-23; `summarize --prompt`, owner from `project.json`, IBAN/card redaction 2026-12-06).
 
 ### `knowledge-add.py`
 **Purpose:** persist retrieved online content to `knowledge/<slug>.md` (a `## Summary` plus the full text verbatim under `## Full content (verbatim)`, one block per source URL) and index it in `KNOWLEDGE.md` (`rules/knowledge-cache.md`).
@@ -73,7 +73,7 @@ Purpose · Usage · Parameters · Example · Inputs/outputs · Side effects · O
 ### `check-rules.sh`
 **Purpose:** verify RULES.md compliance: scripts documented, knowledge indexed, autoload wired, Antigravity mirror current, memory files and index links present, `project.json` valid, root repo ignores `code/` and `_to_delete/`, required docs present, agent team and release gate only when the project has them, no leftovers of the previous project (`init-project.py leftovers`), history entries carry a model line.
 **Usage:** `scripts/check-rules.sh` — exit 0 = ok, 1 = findings printed.
-**Side effects:** none (uses `.tmp/` for a temporary file). **Owner:** Lukas. **Added:** 2026-10-21 (rewritten 2026-11-23; generalised for any project 2026-12-06).
+**Side effects:** none. **Owner:** Lukas. **Added:** 2026-10-21 (rewritten 2026-11-23; generalised for any project 2026-12-06).
 
 ### `status-email.py`
 **Purpose:** helper for the status email (`rules/status-email.md`): config in `context/status-email.md`, subject, once-per-day tracking. Does not send mail.
@@ -104,7 +104,7 @@ Purpose · Usage · Parameters · Example · Inputs/outputs · Side effects · O
 - `configure --name N --slug S [--owner O] [--description D] [--subject-prefix P] [--root-remote URL] [--drive-path P] [--drive-folder-id ID] [--from PATH] [--go]`: writes `project.json`, keeps keys already there (e.g. `leftover_patterns`).
 - `archive --label L PATH... [--go]`: moves each path into `_to_delete/<L>/<path>` (git-ignored). Never deletes.
 - `reset --label L [--keep-prompt-since D] [--keep FILE...] [--go]`: archives old history, handovers, `.tmp/`, the lists of `rules.py recipients|mailboxes|watch|repos|drives`, the inbox check's memory and project memory (except `--keep` files), writes a fresh `HANDOVER.md` and memory indexes; carries history entries from date D on into the new files.
-- `leftovers`: lists lines matching `project.json` `leftover_patterns` (skips `leftover_scan_skip` files, or folders when the entry ends in `/`, `code/`, `history/`, `knowledge/`, `_to_delete/`); exit 1 if any. Used by `check-rules.sh`.
+- `leftovers`: lists lines matching `project.json` `leftover_patterns` (skips `project.json`, `project.local.json`, `memory/shared/project-origin.md`, `memory/handovers/`, `leftover_scan_skip` files, or folders when the entry ends in `/`, `code/`, `history/`, `knowledge/`, `_to_delete/`); exit 1 if any. Used by `check-rules.sh`.
 - `status`: `project.json`, archive labels, git remote, leftovers.
 **Example:** `python3 scripts/init-project.py archive --label old-project notes drafts archive --go`
 **Side effects:** with `--go`: moves files into `_to_delete/`, writes `project.json` and memory index files. Cannot move files inside `.claude/` from the Bash sandbox (see `INIT.md`). **Owner:** Lukas. **Added:** 2026-12-06.
@@ -137,7 +137,7 @@ Purpose · Usage · Parameters · Example · Inputs/outputs · Side effects · O
 
 ### `build-agent-adapters.py`
 **Purpose:** generate `.claude/agents/`, `.gemini/agents/`, `.agents/skills/` from `agents/team/<slug>/`; model for the Claude wrapper from `scripts/data/agent-models.txt`.
-**Usage:** `python3 scripts/build-agent-adapters.py` after any change in `agents/` or the model table. In a sandboxed Claude session `.claude/agents` is write-protected: approve the unsandboxed run or run it with `!`.
+**Usage:** `python3 scripts/build-agent-adapters.py` after any change in `agents/` or the model table; `--check` writes nothing and lists outdated wrappers (exit 1 if any). In a sandboxed Claude session `.claude/agents` is write-protected: approve the unsandboxed run or run it with `!`.
 **Side effects:** overwrites the generated wrappers. **Owner:** devops-coordinator. **Added:** 2026-11-23.
 
 ### `agent.sh`

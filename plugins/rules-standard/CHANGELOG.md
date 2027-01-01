@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.6
+2027-01-01. Update a project: copy the plugin folder over the old one and run `rules.py install init` once in each clone. The installed guards need no update. Also take the new `scripts/init-project.py`, `scripts/check-rules.sh` and `scripts/build-agent-adapters.py`.
+- `rules.py install init` and `upgrade` turn on the pre-commit lint (`core.hooksPath`) also when no file needs a change. Before, a fresh clone got "already up to date" and the lint never ran.
+- `scripts/init-project.py leftovers` no longer reports the files that name the old project on purpose (`project.json`, `memory/shared/project-origin.md`, archived handovers), so the final init check can pass.
+- `scripts/check-rules.sh` compares the generated agent wrappers by content (`build-agent-adapters.py --check`), so a fresh clone no longer prints a warning for each of them.
+- `INIT.md` starts from a clone of the public framework, treats a copied project as the second case, and changes `CLAUDE.md` and tool settings through `rules.py settings`.
+
 ## 1.1.5
 2026-12-27. The plugin's own code is unchanged. This release carries fixes to `scripts/prompt-log.py`, the prompt logger that ships with the framework next to the plugin. Update a project: copy the plugin folder over the old one and take the new `scripts/prompt-log.py` and `scripts/test-prompt-log.py`; a project that changed its logger keeps its own additions.
 - When an agent stops, every answer in its transcript that has no entry yet is logged, not only the last one. A follow-up that arrives just as the agent finishes no longer hides the answer before it.

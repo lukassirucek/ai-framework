@@ -8,9 +8,10 @@ Outputs (all generated, do not edit by hand):
   .agents/skills/<slug>/SKILL.md     Google Antigravity skills
 (.agents/rules/00-RULES.md is written by scripts/sync-agent-rules.sh.)
 
-Usage: python3 scripts/build-agent-adapters.py
+Usage: python3 scripts/build-agent-adapters.py           write the wrappers
+       python3 scripts/build-agent-adapters.py --check   write nothing; list outdated wrappers, exit 1 if any
 """
-import glob, json, os, re
+import glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -77,6 +78,10 @@ def claude_models():
     return res
 
 MODELS = claude_models()
+if sys.argv[1:] not in ([], ["--check"]):
+    sys.exit("usage: build-agent-adapters.py [--check]")
+CHECK = sys.argv[1:] == ["--check"]
+stale = []
 count = 0
 for soul in sorted(glob.glob(os.path.join(ROOT, "agents/*/*/SOUL.md"))):
     kind = os.path.basename(os.path.dirname(os.path.dirname(soul)))
@@ -92,7 +97,14 @@ for soul in sorted(glob.glob(os.path.join(ROOT, "agents/*/*/SOUL.md"))):
                (os.path.join(ROOT, ".gemini/agents/%s.md" % slug), content),
                (os.path.join(ROOT, ".agents/skills/%s/SKILL.md" % slug), content)]
     for path, c in targets:
+        if CHECK:
+            if not os.path.exists(path) or open(path, encoding="utf-8").read() != c:
+                stale.append(os.path.relpath(path, ROOT))
+            continue
         os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, "w", encoding="utf-8").write(c)
     count += 1
+if CHECK:
+    print("\n".join("outdated: %s" % p for p in stale) or "wrappers of %d agents are current" % count)
+    sys.exit(1 if stale else 0)
 print("generated wrappers for %d agents" % count)

@@ -1,6 +1,8 @@
 # AI Framework
 
-Lukas's reusable framework for AI-assisted projects: rules, scripts, hooks, memory, prompt history, agent team, marketing skills, release gate and status email, with no project content. ## Start a new project (3 steps)
+Lukas's reusable framework for AI-assisted projects: rules, scripts, hooks, memory, prompt history, agent team, marketing skills, release gate and status email, with no project content.
+
+## Start a new project (3 steps)
 1. `git clone https://github.com/lukassirucek/ai-framework ~/Projects/<new> && rm -rf ~/Projects/<new>/.git`
 2. Create an empty **private** GitHub repo for it (it will hold research, prompt history and the client's internal information).
 3. Open the folder in Claude Code and run `/init-project` (or say "initialise this project"); it follows `INIT.md`, then `SETUP.md`.

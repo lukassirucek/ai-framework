@@ -19,7 +19,9 @@ Subcommands (all that move or write default to a dry run; add --go to act):
                                  (index lines whose file is kept stay). With --keep-prompt-since, history
                                  entries from that date on are copied into the new week file first.
                                  --keep names memory files to keep (e.g. memory/shared/communication-style.md).
-  leftovers                      grep text files for project.json leftover_patterns (exit 1 if found)
+  leftovers                      grep text files for project.json leftover_patterns (exit 1 if found); skips
+                                 project.json, project.local.json, memory/shared/project-origin.md,
+                                 memory/handovers/ and leftover_scan_skip
 
 Examples:
   python3 scripts/init-project.py configure --name Acme --slug acme --subject-prefix "[Acme]" --go
@@ -35,6 +37,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PJ = os.path.join(ROOT, "project.json")
 TEXT_EXT = (".md", ".py", ".sh", ".json", ".txt", ".mjs", ".js", ".toml", ".yaml", ".yml")
 SKIP_DIRS = {".git", "_to_delete", ".tmp", "code", "node_modules", "history", "knowledge", "__pycache__", "tools"}
+
+# These name the old project on purpose: the patterns themselves, where the folder came from, and the dated
+# archive of old handovers (a record like history/, never rewritten)
+ALWAYS_SKIP = {"project.json", "project.local.json", "memory/shared/project-origin.md", "memory/handovers/"}
 
 MEMORY_INDEX = "# Memory index — %s\n\nOne line per memory: `- [Title](file.md) — hook`. Keep ≤ 200 lines. Format: `../README.md`.\n\n"
 HANDOVER = """# Handover
@@ -79,7 +85,7 @@ def cmd_configure(a):
     pj.setdefault("timezone", "Europe/Prague")
     pj["initialised"] = dt.date.today().isoformat()
     pj.setdefault("leftover_patterns", [])
-    pj.setdefault("leftover_scan_skip", ["INIT.md", "project.json", "scripts/init-project.py", "SCRIPTS.md"])
+    pj.setdefault("leftover_scan_skip", [])
     out = json.dumps(pj, indent=2, ensure_ascii=False) + "\n"
     print(out if not a.go else "wrote project.json")
     if a.go:
@@ -162,7 +168,7 @@ def text_files():
 
 def cmd_leftovers(a):
     pj = load(); pats = pj.get("leftover_patterns") or []
-    skip = set(pj.get("leftover_scan_skip") or [])
+    skip = ALWAYS_SKIP | set(pj.get("leftover_scan_skip") or [])
     if not pats:
         print("no leftover_patterns in project.json"); return 0
     rx = re.compile("|".join(pats), re.I); hits = 0

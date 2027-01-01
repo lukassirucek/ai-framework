@@ -499,16 +499,25 @@ def _commit(stg: Path, root: Path, rels: list[str]) -> None:
     pc = root / ".githooks/pre-commit"
     if pc.exists():
         pc.chmod(0o755)
+
+
+def _enable_precommit(root: Path, dry_run: bool) -> bool:
+    """Point git at .githooks when our pre-commit is there and no hooks path is set. True when it was (or would be) set."""
+    pc = root / ".githooks/pre-commit"
     ours = pc.exists() and re.search(r'rules\.py"? lint', pc.read_text(encoding="utf-8")) is not None
-    if (root / ".git").exists() and ours:
-        cur = subprocess.run(["git", "-C", str(root), "config", "--local", "--get", "core.hooksPath"],
-                             capture_output=True, text=True).stdout.strip()
-        if not cur:
-            subprocess.run(["git", "-C", str(root), "config", "--local", "core.hooksPath", ".githooks"],
-                           capture_output=True)
-        elif cur.rstrip("/") != ".githooks":
+    if not ((root / ".git").exists() and ours):
+        return False
+    cur = subprocess.run(["git", "-C", str(root), "config", "--local", "--get", "core.hooksPath"],
+                         capture_output=True, text=True).stdout.strip()
+    if cur:
+        if cur.rstrip("/") != ".githooks":
             print(f"rules install: core.hooksPath is '{cur}'; add .githooks/pre-commit there yourself",
                   file=sys.stderr)
+        return False
+    if dry_run:
+        return True
+    return subprocess.run(["git", "-C", str(root), "config", "--local", "core.hooksPath", ".githooks"],
+                          capture_output=True).returncode == 0
 
 
 def _run(root: Path, tools: list[str], guards: list[str], plugin: Path, create_data: bool, dry_run: bool,
@@ -551,6 +560,9 @@ def _run(root: Path, tools: list[str], guards: list[str], plugin: Path, create_d
                 if not sys.stdin.readline().strip().lower().startswith("y"):
                     raise lib.RulesError("aborted; nothing written")
             _commit(stg, root, [r for r, _ in changes])
+        # also without file changes: a fresh clone has the hook file, but git config is never cloned
+        if _enable_precommit(root, dry_run):
+            print("core.hooksPath %s .githooks" % ("would be set to" if dry_run else "set to"))
         return [d for _, d in changes]
     finally:
         shutil.rmtree(stg, ignore_errors=True)
