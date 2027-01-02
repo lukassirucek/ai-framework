@@ -4,13 +4,13 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity session-start"
+        "command": "sh -c '[ -d .agents ] || cd ..; exec python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity session-start'"
       }
     ],
     "PreInvocation": [
       {
         "type": "command",
-        "command": "python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity prompt"
+        "command": "sh -c '[ -d .agents ] || cd ..; exec python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity prompt'"
       }
     ],
     "PreToolUse": [
@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity pre-tool"
+            "command": "sh -c '[ -d .agents ] || cd ..; exec python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity pre-tool'"
           }
         ]
       }
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity post-tool"
+            "command": "sh -c '[ -d .agents ] || cd ..; exec python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity post-tool'"
           }
         ]
       }
@@ -38,7 +38,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity stop"
+        "command": "sh -c '[ -d .agents ] || cd ..; exec python3 \"plugins/rules-standard/engine/rules.py\" hook antigravity stop'"
       }
     ]
   }

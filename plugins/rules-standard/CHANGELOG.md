@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.7
+2027-01-02. Update a project: copy the plugin folder over the old one and run `rules.py install upgrade`. The installed guards need no update.
+- `protected-rules` lets `python3 -c "<code>"` name the rules files when the code can only read and print (`json.load(open(...))`, `Path(...).read_text()`, `glob`, `re`). Every name, call and import must be on a short list in `engine/rules_pyread.py`; any other code, and scripts on stdin (`python3 - <<EOF`), stay blocked.
+- Antigravity hooks find the engine. Antigravity starts hooks in `.agents/`, so the old path did not exist and every tool call was blocked. The commands now work from `.agents/` and from the project root.
+
 ## 1.1.6
 2027-01-01. Update a project: copy the plugin folder over the old one and run `rules.py install init` once in each clone. The installed guards need no update. Also take the new `scripts/init-project.py`, `scripts/check-rules.sh` and `scripts/build-agent-adapters.py`.
 - `rules.py install init` and `upgrade` turn on the pre-commit lint (`core.hooksPath`) also when no file needs a change. Before, a fresh clone got "already up to date" and the lint never ran.

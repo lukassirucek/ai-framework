@@ -147,6 +147,22 @@ class TestInit(InstallBase):
         self.assertIn("hook antigravity stop", block["Stop"][0]["command"])
         self.assertIn("hook antigravity prompt", block["PreInvocation"][0]["command"])
 
+    def test_antigravity_hooks_run_from_agents_folder_and_from_root(self):
+        self.root = self.root.parent / "Můj projekt"
+        self.root.mkdir()
+        self.init(tools=["antigravity"])
+        block = json.loads((self.root / ".agents/hooks.json").read_text(encoding="utf-8"))["rules-standard"]
+        cmds = [h["command"] for v in block.values() if isinstance(v, list) for e in v for h in e.get("hooks", [e])]
+        self.assertEqual(len(cmds), 5)
+        edit = json.dumps({"toolCall": {"name": "write_to_file", "args": {"TargetFile": str(self.root / "RULES.md")}}})
+        for cwd in (self.root / ".agents", self.root):
+            for cmd in cmds:
+                r = subprocess.run(cmd, shell=True, cwd=cwd, input="{}", capture_output=True, text=True)
+                self.assertEqual((r.returncode, r.stderr), (0, ""), f"{cwd}: {cmd}")
+            pre = next(c for c in cmds if "pre-tool" in c)
+            r = subprocess.run(pre, shell=True, cwd=cwd, input=edit, capture_output=True, text=True)
+            self.assertEqual(json.loads(r.stdout)["decision"], "deny")
+
     def test_antigravity_other_hook_names_preserved_and_idempotent(self):
         (self.root / ".agents").mkdir()
         other = {"my-lint": {"enabled": True, "PostToolUse": [{"matcher": "*", "hooks": [{"command": "echo hi"}]}]}}

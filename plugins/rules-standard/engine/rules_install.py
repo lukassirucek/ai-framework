@@ -92,7 +92,13 @@ def _plugin_path(root: Path, plugin: Path) -> tuple[str, str]:
 def _command(root: Path, plugin: Path, adapter: str, kind: str) -> str:
     how, path = _plugin_path(root, plugin)
     prefix = PROJECT_VAR[adapter] if how == "rel" else ""
-    return f'python3 "{prefix}{path}/engine/rules.py" hook {adapter} {kind}'
+    cmd = f'python3 "{prefix}{path}/engine/rules.py" hook {adapter} {kind}'
+    if adapter == "antigravity" and how == "rel":
+        # Antigravity starts hooks in .agents/ and documents no project path variable; this works from the root too
+        if "'" in path:
+            raise lib.RulesError("the plugin folder's path contains an apostrophe; rename that folder")
+        return f"sh -c '[ -d .agents ] || cd ..; exec {cmd}'"
+    return cmd
 
 
 def _handler(cmd: str, adapter: str) -> dict:

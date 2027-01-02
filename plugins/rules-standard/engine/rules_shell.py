@@ -8,6 +8,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from rules_pyread import only_reads
+
 
 class _Unclear(Exception):
     """The line holds something this reader does not model; the guard then keeps its own verdict."""
@@ -368,6 +370,8 @@ def _command_ok(cmd: _Cmd, safe_target, is_dir, named) -> bool:
     if n in ("python3", "python"):
         if text[:2] == ["-m", "json.tool"]:           # a second file name would be written
             return plain and len(text) < 4 and not any(t.startswith("-") for t in text[2:])
+        if text[:1] == ["-c"]:
+            return len(args) > 1 and args[1].literal and only_reads(text[1])
         return _script_ok(args)
     return False
 

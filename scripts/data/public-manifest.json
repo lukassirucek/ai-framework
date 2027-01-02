@@ -16,6 +16,7 @@
     "rules/_system/usage.jsonl",
     "rules/_system/violations.jsonl",
     "rules/_system/lists.json",
+    "rules/_system/reviews/*",
     "rules/_system/state/*",
     ".tmp/*"
   ],
